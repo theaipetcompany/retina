@@ -9,12 +9,12 @@ including images, videos, and camera feeds.
 import cv2 # pylint: disable=import-error
 
 # Import our custom modules
-from config import Config, parse_arguments, validate_model_path, parse_resolution, validate_recording_settings
-from utils import determine_source_type, FPSCounter
-from model import YOLODetector
-from source import create_source
-from visualization import Visualizer, Recorder
-from emotion_system import EmotionSystem
+from core.config import Config, parse_arguments, validate_model_path, parse_resolution, validate_recording_settings
+from core.utils import determine_source_type, FPSCounter
+from core.model import YOLODetector
+from core.source import create_source
+from core.visualization import Visualizer, Recorder
+from core.emotion_system import EmotionSystem
 
 
 def main():

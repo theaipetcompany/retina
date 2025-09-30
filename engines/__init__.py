@@ -3,6 +3,8 @@ Vision Engines Package
 
 This package contains different computer vision engine implementations
 that can be easily swapped in and out of the Retina API server.
+
+Located in retina/vision_engines/ for better project organization.
 """
 
 from abc import ABC, abstractmethod

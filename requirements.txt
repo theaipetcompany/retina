@@ -1,0 +1,20 @@
+# Retina Computer Vision API Requirements
+# Consolidated requirements for the entire project
+
+# Core API Server
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+websockets>=12.0
+
+# Computer Vision and ML
+numpy>=1.24.0
+opencv-python>=4.8.0
+torch>=2.0.0
+ultralytics>=8.0.0
+
+# Testing
+pytest>=8.4.2
+pytest-cov>=7.0.0
+
+# Optional: For enhanced performance on some platforms
+# ncnn>=1.0.20250916  # Uncomment if using NCNN backend

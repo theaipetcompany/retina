@@ -18,8 +18,8 @@ import numpy as np
 import cv2
 
 # Import vision engine components
-from vision_engines import VisionEngine
-from vision_engines.yolo_engine import YOLOVisionEngine
+from engines import VisionEngine
+from engines.yolo_engine import YOLOVisionEngine
 
 
 class RetinaServer:

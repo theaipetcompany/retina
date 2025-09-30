@@ -13,11 +13,11 @@ from datetime import datetime
 import time
 
 # Import the existing YOLO demo components
-from yolo.src.model import YOLODetector
-from yolo.src.emotion_system import EmotionSystem, Mode, Emotion
-from yolo.src.source import create_source, determine_source_type
-from yolo.src.config import Config, validate_model_path
-from vision_engines import VisionEngine, DetectionResult, IdentificationResult, CaptureResult
+from core.model import YOLODetector
+from core.emotion_system import EmotionSystem, Mode, Emotion
+from core.source import create_source, determine_source_type
+from core.config import Config, validate_model_path
+from engines import VisionEngine, DetectionResult, IdentificationResult, CaptureResult
 
 
 class YOLOVisionEngine(VisionEngine):
