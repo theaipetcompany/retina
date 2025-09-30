@@ -1,50 +1,51 @@
 """
-Visualization module for YOLO object detection.
+Visualization module for Retina computer vision system.
 """
 
 import cv2 # pylint: disable=import-error
 from config import Config
+from engine import DetectionResult
 
 
 class Visualizer:
     """Class for visualizing detection results."""
-    
+
     def __init__(self, bbox_colors=None):
         """
         Initialize the visualizer.
-        
+
         Args:
             bbox_colors: List of colors for bounding boxes
         """
         self.bbox_colors = bbox_colors or Config.BBOX_COLORS
-    
+
     def draw_detections(self, frame, detections):
         """
         Draw detection bounding boxes and labels on the frame.
-        
+
         Args:
             frame: Input image frame
-            detections: List of detection results from YOLODetector
-            
+            detections: List of DetectionResult objects
+
         Returns:
             frame: Frame with detections drawn
         """
         for detection in detections:
-            xmin, ymin, xmax, ymax = detection['bbox']
-            class_idx = detection['class_idx']
-            class_name = detection['class_name']
-            conf = detection['confidence']
-            
+            xmin, ymin, xmax, ymax = detection.bbox
+            class_idx = detection.class_idx or 0  # Default to 0 if not provided
+            class_name = detection.class_name
+            conf = detection.confidence
+
             # Get color for this class
             color = self.bbox_colors[class_idx % len(self.bbox_colors)]
-            
+
             # Draw bounding box
             cv2.rectangle(frame, (xmin, ymin), (xmax, ymax), color, 2)
-            
+
             # Draw label
             label = f'{class_name}: {int(conf*100)}%'
             self._draw_label(frame, label, xmin, ymin, color)
-        
+
         return frame
     
     def _draw_label(self, frame, label, x, y, color):

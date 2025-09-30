@@ -11,7 +11,7 @@ import os
 # Add the current directory to Python path so we can import retina modules
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from engines.yolo_engine import YOLOVisionEngine
+from engines.yolo import YOLOVisionEngine
 from server.retina_server import RetinaServer
 
 def main():

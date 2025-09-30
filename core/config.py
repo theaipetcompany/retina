@@ -1,5 +1,5 @@
 """
-Configuration module for YOLO object detection.
+Generic configuration module for Retina computer vision system.
 Handles command-line arguments and configuration settings.
 """
 
@@ -9,12 +9,13 @@ import argparse
 
 
 def parse_arguments():
-    """Parse command-line arguments for the YOLO detection application."""
+    """Parse command-line arguments for the computer vision application."""
     parser = argparse.ArgumentParser()
-    parser.add_argument('--model', help='Path to YOLO model file (example: "runs/detect/train/weights/best.pt")',
-                        required=True)
+    parser.add_argument('--engine', help='Detection engine to use (e.g., "yolo")',
+                        default='yolo')
+    parser.add_argument('--model', help='Path to model file (required for YOLO and similar engines)')
     parser.add_argument('--source', help='Image source, can be image file ("test.jpg"), \
-                        image folder ("test_dir"), video file ("testvid.mp4"), index of USB camera ("usb0"), or index of Picamera ("picamera0")', 
+                        image folder ("test_dir"), video file ("testvid.mp4"), index of USB camera ("usb0"), or index of Picamera ("picamera0")',
                         required=True)
     parser.add_argument('--thresh', help='Minimum confidence threshold for displaying detected objects (example: "0.4")',
                         default=0.5)
@@ -23,19 +24,11 @@ def parse_arguments():
                         default=None)
     parser.add_argument('--record', help='Record results from video or webcam and save it as "demo1.avi". Must specify --resolution argument to record.',
                         action='store_true')
-    
+
     return parser.parse_args()
 
 
-def validate_model_path(model_path):
-    """Validate that the model file exists."""
-    if not os.path.exists(model_path):
-        print('ERROR: Model path is invalid or model was not found. Make sure the model filename was entered correctly.')
-        sys.exit(0)
-    return True
-
-
-def parse_resolution(resolution_str):
+def parse_resolution(resolution_str: str):
     """Parse the resolution string into width and height."""
     if resolution_str:
         try:
@@ -47,7 +40,7 @@ def parse_resolution(resolution_str):
     return None, None
 
 
-def validate_recording_settings(record, source_type, resolution):
+def validate_recording_settings(record: bool, source_type: str, resolution: str) -> bool:
     """Validate recording settings."""
     if record:
         if source_type not in ['video', 'usb']:
@@ -60,19 +53,19 @@ def validate_recording_settings(record, source_type, resolution):
 
 
 class Config:
-    """Configuration class to store all settings."""
-    
+    """Generic configuration class to store all settings."""
+
     # File extension lists
     IMG_EXTENSIONS = ['.jpg', '.JPG', '.jpeg', '.JPEG', '.png', '.PNG', '.bmp', '.BMP']
     VID_EXTENSIONS = ['.avi', '.mov', '.mp4', '.mkv', '.wmv']
-    
+
     # Recording settings
     RECORD_FILENAME = 'demo1.avi'
     RECORD_FPS = 30
-    
+
     # FPS calculation settings
     FPS_BUFFER_LENGTH = 200
-    
+
     # Visualization settings
     BBOX_COLORS = [
         (164, 120, 87), (68, 148, 228), (93, 97, 209), (178, 182, 133), (88, 159, 106),

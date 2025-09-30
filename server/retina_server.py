@@ -19,7 +19,7 @@ import cv2
 
 # Import vision engine components
 from engines import VisionEngine
-from engines.yolo_engine import YOLOVisionEngine
+from engines.yolo import YOLOVisionEngine
 
 
 class RetinaServer:
