@@ -1,0 +1,79 @@
+# Git and version control
+.git
+.gitignore
+
+# Documentation (not needed in container)
+docs/
+README.md
+*.md
+
+# Python cache and virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+.hypothesis/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Docker files (avoid infinite recursion)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Model files (will be downloaded at runtime)
+*.pt
+*.pth
+*.onnx
+*.tflite
+
+# Camera and video test files
+test*.jpg
+test*.png
+test*.mp4
+test*.avi
+
+# Development and debugging
+debug/
+tmp/
+
+# Node modules (if any frontend components)
+node_modules/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/

@@ -1,20 +1,30 @@
 # Retina Computer Vision API Requirements
-# Consolidated requirements for the entire project
+# Optimized for limited resources (Raspberry Pi 5 and similar)
+# Single requirements file for both development and production
+# Prioritizes compatibility and performance on ARM64/resource-constrained systems
 
 # Core API Server
 fastapi>=0.104.0
 uvicorn[standard]>=0.24.0
 websockets>=12.0
 
-# Computer Vision and ML
+# Computer Vision and ML - Optimized for ARM64 and limited resources
 numpy>=1.24.0
 opencv-python>=4.8.0
-torch>=2.0.0
+
+# PyTorch CPU-only builds for maximum compatibility across architectures
+# Uses PyTorch's CPU wheel index for consistent ARM64 support
+torch>=2.0.0+cpu --index-url https://download.pytorch.org/whl/cpu
+torchvision>=0.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
+torchaudio>=2.0.0+cpu --index-url https://download.pytorch.org/whl/cpu
+
+# YOLOv11 - ARM64 optimized
 ultralytics>=8.0.0
 
-# Testing
+# Testing - Lightweight for resource-constrained environments
 pytest>=8.4.2
 pytest-cov>=7.0.0
 
-# Optional: For enhanced performance on some platforms
-# ncnn>=1.0.20250916  # Uncomment if using NCNN backend
+# Optional: For enhanced performance on ARM64 platforms (uncomment if needed)
+# ncnn>=1.0.20250916  # Lightweight inference backend for ARM64
+# onnxruntime>=1.15.0   # Alternative runtime for ARM64 optimization

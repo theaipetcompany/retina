@@ -1,0 +1,87 @@
+version: "3.8"
+
+services:
+  retina-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # No target specified - uses the single stage Dockerfile
+    container_name: retina-dev
+    restart: unless-stopped
+
+    # Resource-constrained limits to mimic Raspberry Pi environment
+    deploy:
+      resources:
+        limits:
+          memory: 2G # Mimic RPi 5 memory constraints
+          cpus: "2.0" # RPi 5 has 4 cores but we'll limit to 2 for development
+        reservations:
+          memory: 1G # Mimic RPi memory pressure
+          cpus: "1.0"
+
+    # Environment variables - Mimic RPi constraints for consistent development
+    environment:
+      - PYTHONPATH=/app:/home/retina/.local/lib/python3.11/site-packages
+      - PORT=6000
+      - HOST=0.0.0.0
+      - MODEL_PATH=yolo11n.pt # Nano model for resource constraints
+      - CONFIDENCE_THRESHOLD=0.3 # Lower threshold for RPi-like environment
+      - INITIAL_MODE=FOCUS
+      - LOG_LEVEL=INFO # Production-like logging level
+      - OPENCV_HEADLESS=1
+      - QT_QPA_PLATFORM=offscreen
+      # RPi-like resource management
+      - OMP_NUM_THREADS=2 # Limited threads for RPi-like environment
+      - MKL_NUM_THREADS=2
+      - MALLOC_TRIM_THRESHOLD_=0
+      - MALLOC_MMAP_THRESHOLD_=0
+      # Development specific
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+
+    # Volume mounts for development workflow
+    volumes:
+      # Mount source code for hot reload
+      - .:/app:rw
+      # Model storage (create if not exists)
+      - ./models:/app/models:rw
+      # Log storage
+      - ./logs:/app/logs:rw
+      # Data storage
+      - ./data:/app/data:rw
+      # Python cache for faster development
+      - /tmp/pip-cache:/home/retina/.cache/pip:rw
+
+    # Network configuration
+    networks:
+      - retina-dev-network
+
+    # Health check - Mimic RPi performance characteristics
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6000/health"]
+      interval: 60s # Less frequent like RPi for resource conservation
+      timeout: 15s # Longer timeout for RPi-like performance
+      retries: 3
+      start_period: 90s # Longer startup time like RPi
+
+    # Logging - Mimic RPi constraints
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m" # Smaller logs like RPi
+        max-file: "3"
+
+# Networks for development
+networks:
+  retina-dev-network:
+    driver: bridge
+    name: retina-dev-network
+
+# Volumes for persistent development data
+volumes:
+  retina-dev-models:
+    driver: local
+  retina-dev-logs:
+    driver: local
+  retina-dev-data:
+    driver: local

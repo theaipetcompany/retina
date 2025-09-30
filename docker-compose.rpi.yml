@@ -1,0 +1,81 @@
+version: "3.8"
+
+services:
+  retina-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+      args:
+        TARGETPLATFORM: linux/arm64
+    platform: linux/arm64
+    container_name: retina-rpi5
+    restart: unless-stopped
+
+    # Raspberry Pi 5 specific resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"
+        reservations:
+          memory: 1G
+          cpus: "1.0"
+
+    # Optimized environment variables for Raspberry Pi 5
+    environment:
+      - PYTHONPATH=/app
+      - PORT=6000
+      - HOST=0.0.0.0
+      - MODEL_PATH=yolo11n.pt # Nano model for RPi performance
+      - CONFIDENCE_THRESHOLD=0.3 # Lower threshold for RPi
+      - INITIAL_MODE=FOCUS
+      - LOG_LEVEL=INFO
+      - OPENCV_HEADLESS=1
+      - QT_QPA_PLATFORM=offscreen
+      # Raspberry Pi specific optimizations
+      - OMP_NUM_THREADS=2
+      - MKL_NUM_THREADS=2
+      - MALLOC_TRIM_THRESHOLD_=0
+      - MALLOC_MMAP_THRESHOLD_=0
+
+    # Volume mounts for Raspberry Pi
+    volumes:
+      - ./models:/app/models:rw # Model storage
+      - ./logs:/app/logs:rw # Log storage
+      - ./data:/app/data:rw # Data storage
+      - /tmp/retina_models:/tmp/retina_models:rw # Model cache in RAM
+
+    # Network configuration
+    networks:
+      - retina-network
+
+    # Health check optimized for Raspberry Pi performance
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6000/health"]
+      interval: 60s # Less frequent checks for RPi
+      timeout: 15s
+      retries: 3
+      start_period: 90s # Longer startup time for RPi
+
+    # Logging optimized for Raspberry Pi
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# Networks
+networks:
+  retina-network:
+    driver: bridge
+    name: retina-rpi-network
+
+# Volumes for persistent data
+volumes:
+  retina-models:
+    driver: local
+  retina-logs:
+    driver: local
+  retina-data:
+    driver: local

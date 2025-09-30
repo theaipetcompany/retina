@@ -59,11 +59,66 @@ retina/
    ```
 
 3. **Download YOLO model** (first run)
+
    ```bash
    # The server will automatically download yolo11n.pt on first startup
    # Or manually download with:
    yolo detect predict model=yolo11n.pt
    ```
+
+## Docker Deployment (Recommended)
+
+For production deployments and easy development setup, use Docker:
+
+### Quick Docker Setup
+
+#### Development
+
+```bash
+# Set up and start development environment
+make setup && make start
+
+# Or use the development script
+./docker/dev-setup.sh start
+```
+
+#### Production
+
+```bash
+# Deploy to production
+make deploy-prod
+```
+
+### Docker Features
+
+- **Multi-stage builds** for optimal security and size
+- **Development mode** with hot reload
+- **Production mode** with multiple workers
+- **Health checks** and monitoring
+- **Persistent volumes** for models and data
+- **Environment-based configuration**
+- **Camera device support** (optional)
+
+### Docker Commands
+
+```bash
+# View logs
+make logs
+
+# Run tests
+make test
+
+# Health check
+make health
+
+# Stop environment
+make stop
+
+# Clean up
+make cleanup
+```
+
+For detailed Docker documentation, see [docker/README.md](docker/README.md).
 
 ## Quick Start
 
@@ -423,6 +478,88 @@ server = RetinaServer(config=config)
 - Reduce resolution for real-time applications
 - Adjust confidence thresholds based on your use case
 - Consider using GPU acceleration if available
+
+## Raspberry Pi 5 Deployment
+
+The Retina API is fully compatible with Raspberry Pi 5 and includes optimizations for ARM64 architecture.
+
+### Prerequisites for Raspberry Pi 5
+
+- **Raspberry Pi 5** (8GB RAM recommended for better performance)
+- **Raspberry Pi OS** (64-bit) or any ARM64 Linux distribution
+- **Docker** and **Docker Compose** installed
+- **Camera Module** (optional, for camera features)
+
+### Quick Start with Docker Compose
+
+1. **Clone and navigate to the project:**
+   ```bash
+   git clone <repository-url>
+   cd retina
+   ```
+
+2. **Run with Raspberry Pi optimizations:**
+   ```bash
+   docker-compose -f docker-compose.rpi.yml up -d
+   ```
+
+3. **Verify deployment:**
+   ```bash
+   curl http://localhost:6000/health
+   ```
+
+### Raspberry Pi Specific Optimizations
+
+The included configuration provides several Raspberry Pi 5 optimizations:
+
+- **Memory Management**: Optimized memory usage for 2-8GB RAM systems
+- **Model Selection**: Uses `yolo11n.pt` (nano model) for faster inference
+- **Threading**: Optimized OpenMP and MKL threading for ARM64
+- **Resolution**: Lower default resolution for better performance
+- **Confidence Thresholds**: Adjusted for ARM64 performance characteristics
+
+### Manual Installation (Alternative)
+
+For development or custom deployments:
+
+1. **Install system dependencies:**
+   ```bash
+   sudo apt update
+   sudo apt install python3-pip python3-venv libopencv-dev
+   ```
+
+2. **Install Python dependencies:**
+   ```bash
+   pip3 install -r requirements-rpi.txt
+   ```
+
+3. **Run the server:**
+   ```bash
+   python3 run_server.py
+   ```
+
+### Performance Tuning for Raspberry Pi 5
+
+- **Use nano models** (`yolo11n.pt`) for best performance
+- **Lower resolution** (320x240) for real-time applications
+- **Reduce confidence thresholds** (0.3) for better detection rates
+- **Enable model quantization** for faster inference
+- **Use RAM-based model caching** (`/tmp/retina_models`)
+
+### Troubleshooting Raspberry Pi Issues
+
+- **Memory Issues**: Monitor with `htop` and consider reducing workers in `docker-compose.rpi.yml`
+- **Camera Access**: Ensure camera is enabled in `raspi-config` and permissions are set
+- **Overheating**: Monitor temperature with `vcgencmd measure_temp`
+- **Storage**: Use external storage for model files if running low on space
+
+### Advanced Configuration
+
+For advanced users, you can customize:
+
+- **Custom models**: Place models in `./models/` directory
+- **Camera settings**: Modify `core/config-rpi.py` for camera-specific tuning
+- **Performance**: Adjust threading and memory settings in `docker-compose.rpi.yml`
 
 ## License
 

@@ -5,6 +5,7 @@ YOLO-specific configuration for Retina computer vision system.
 import os
 import sys
 import argparse
+from typing import Tuple
 
 
 def parse_yolo_arguments():
