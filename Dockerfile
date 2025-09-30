@@ -11,7 +11,7 @@ ARG TARGETPLATFORM
 ARG BUILDPLATFORM
 
 # Metadata labels for better container management
-LABEL maintainer="Retina Computer Vision Team" \
+LABEL maintainer="The AI Pet Company" \
       description="Container for Retina Computer Vision API" \
       version="1.0.0" \
       org.opencontainers.image.title="Retina Computer Vision API" \
@@ -19,49 +19,33 @@ LABEL maintainer="Retina Computer Vision Team" \
       org.opencontainers.image.version="1.0.0" \
       org.opencontainers.image.vendor="The AI Pet Company"
 
-# Install system dependencies
-# Architecture-specific dependencies
-RUN apt-get update && apt-get install -y \
-    # OpenCV dependencies (headless)
-    libglib2.0-0 \
-    libsm6 \
-    libxext6 \
-    libxrender-dev \
-    libgomp1 \
-    libgthread-2.0-0 \
-    libgl1 \
-    libgtk-3-0 \
-    libgdk-pixbuf-xlib-2.0-0 \
-    # Camera support (optional)
-    libv4l-0 \
-    # General utilities
-    curl \
-    && if [ "$TARGETPLATFORM" = "linux/arm64" ]; then \
-        # ARM64 specific runtime dependencies for OpenCV and ML
-        apt-get install -y \
-            libatlas-base-dev \
-            libhdf5-dev \
-            libhdf5-serial-dev \
-            libatlas3-base \
-            libgfortran5 \
-            libjpeg-dev \
-            libpng-dev \
-            libtiff-dev \
-            libavcodec-dev \
-            libavformat-dev \
-            libswscale-dev \
-            libv4l-dev \
-            libxvidcore-dev \
-            libx264-dev \
-            libgtk-3-dev \
-            libcanberra-gtk* \
-            libatk-adaptor \
-            libgail-common \
-            libatk-bridge2.0-dev \
-            libatspi2.0-dev; \
-    fi \
+# Install essential system dependencies
+# Minimal set for OpenCV, PyTorch, and basic functionality
+RUN set -eux; \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+        # Essential libraries for OpenCV
+        libglib2.0-0 \
+        libsm6 \
+        libxext6 \
+        libxrender1 \
+        libgomp1 \
+        libgtk-3-0 \
+        libgdk-pixbuf-xlib-2.0-0 \
+        # Camera support
+        libv4l-0 \
+        # Basic utilities
+        curl \
+        ca-certificates \
+        # Required for numpy and scientific computing
+        libatlas3-base \
+        # OpenGL libraries for headless OpenCV
+        libgl1-mesa-glx \
+        libgl1 \
+        libglu1-mesa \
     && rm -rf /var/lib/apt/lists/* \
-    && apt-get clean
+    && apt-get clean \
+    && apt-get autoremove -y
 
 # Create non-root user for security
 RUN groupadd -r retina && useradd -r -g retina retina
@@ -73,7 +57,9 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN set -eux; \
+    pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY --chown=retina:retina . .
@@ -99,20 +85,11 @@ ENV PYTHONPATH=/app:/home/retina/.local/lib/python3.11/site-packages \
     OPENCV_HEADLESS=1 \
     QT_QPA_PLATFORM=offscreen
 
-# Raspberry Pi specific optimizations
-ARG TARGETPLATFORM
-ENV TARGETPLATFORM=${TARGETPLATFORM}
-RUN if [ "$TARGETPLATFORM" = "linux/arm64" ]; then \
-    echo "Configuring for Raspberry Pi ARM64..." && \
-    # Reduce model size for ARM64 if needed
-    export MODEL_SIZE="nano" && \
-    # Set threading optimizations for ARM64
-    export OMP_NUM_THREADS=4 && \
-    export MKL_NUM_THREADS=4 && \
-    # Set memory limits appropriate for Raspberry Pi
-    export MALLOC_TRIM_THRESHOLD_=0 && \
-    export MALLOC_MMAP_THRESHOLD_=0; \
-    fi
+# Set basic threading optimizations for resource-constrained environments
+ENV OMP_NUM_THREADS=2 \
+    MKL_NUM_THREADS=2 \
+    MALLOC_TRIM_THRESHOLD_=0 \
+    MALLOC_MMAP_THRESHOLD_=0
 
 # Expose port
 EXPOSE ${PORT}

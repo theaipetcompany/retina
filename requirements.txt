@@ -14,9 +14,9 @@ opencv-python>=4.8.0
 
 # PyTorch CPU-only builds for maximum compatibility across architectures
 # Uses PyTorch's CPU wheel index for consistent ARM64 support
-torch>=2.0.0+cpu --index-url https://download.pytorch.org/whl/cpu
-torchvision>=0.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
-torchaudio>=2.0.0+cpu --index-url https://download.pytorch.org/whl/cpu
+torch>=2.0.0 --index-url https://download.pytorch.org/whl/cpu
+torchvision>=0.15.0 --index-url https://download.pytorch.org/whl/cpu
+torchaudio>=0.2.0 --index-url https://download.pytorch.org/whl/cpu
 
 # YOLOv11 - ARM64 optimized
 ultralytics>=8.0.0

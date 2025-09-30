@@ -7,7 +7,6 @@ providing endpoints for person identification, real-time observation, and image 
 
 import base64
 import json
-import asyncio
 from typing import Dict, Any, Optional
 from contextlib import asynccontextmanager
 
