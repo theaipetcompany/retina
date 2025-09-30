@@ -1,0 +1,6 @@
+ultralytics==8.3.202
+ncnn==1.0.20250916
+opencv-python==4.12.0.88
+torch>=2.8.0
+pytest==8.4.2
+pytest-cov==7.0.0
