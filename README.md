@@ -26,7 +26,8 @@ retina/
 │   └── main.py            # Standalone demo application
 ├── engines/               # Vision engine implementations
 │   ├── __init__.py        # Abstract base classes and data structures
-│   └── yolo_engine.py     # YOLO-based vision engine
+│   ├── opencv/            # OpenCV-based vision engine
+│   └── yolo/              # YOLO-based vision engine
 ├── server/                # API server implementation
 │   └── retina_server.py   # FastAPI server with all endpoints
 ├── docs/                  # Documentation
