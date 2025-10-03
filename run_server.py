@@ -11,7 +11,6 @@ import os
 # Add the current directory to Python path so we can import retina modules
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from engines.yolo import YOLOVisionEngine
 from server.retina_server import RetinaServer
 
 def main():
@@ -21,9 +20,8 @@ def main():
     # Default configuration
     config = {
         'vision_engine': {
-            'model_path': 'yolo11n.pt',
-            'confidence_threshold': 0.5,
-            'initial_mode': 'FOCUS'
+            'model_path': 'yolo11n_ncnn_model',
+            'confidence_threshold': 0.5
         }
     }
 

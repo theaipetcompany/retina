@@ -29,3 +29,6 @@ pytest-cov>=7.0.0
 # Optional: For enhanced performance on ARM64 platforms
 ncnn==1.0.20250916  # Lightweight inference backend for ARM64
 # onnxruntime>=1.15.0   # Alternative runtime for ARM64 optimization
+
+# MediaPipe for facial recognition
+mediapipe==0.10.21

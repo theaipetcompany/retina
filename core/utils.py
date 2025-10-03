@@ -7,7 +7,7 @@ import sys
 import glob
 import time
 import numpy as np # pylint: disable=import-error
-from config import Config
+from core.config import Config
 
 
 def determine_source_type(source_path):

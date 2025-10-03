@@ -1,40 +1,54 @@
 # Retina Computer Vision API
 
-A Python-based computer vision API server for face recognition and real-time observation. The Retina API provides endpoints for person identification, real-time monitoring via WebSocket, and image capture functionality.
+A Python-based computer vision system for real-time object detection using YOLO and facial recognition. The project provides both a standalone demo application and a FastAPI server for basic camera operations. Next step we will design api in object detection and facial recognition.
 
 ## Overview
 
-The Retina API server exposes the following core functionalities:
+The Retina system consists of two main components:
 
-- **Person Identification** (`/identify`): Identify individuals from images with confidence scoring
-- **Real-time Observation** (`/observe`): WebSocket-based continuous monitoring and detection
-- **Image Capture** (`/capture`): Snapshot capture from camera feeds
+### Standalone Demo (`core/main.py`)
+- **Real-time YOLO Object Detection**: Live object detection with configurable models
+- **Facial Recognition**: Gesture-controlled face capture, training, and recognition
+- **Multiple Input Sources**: Support for USB cameras, images, videos, and folders
+- **Interactive Controls**: Keyboard shortcuts and thumbs-up gesture detection
+
+### FastAPI Server (`server/retina_server.py`)
 - **Health Monitoring** (`/health`): Server health and status checks
-- **Mode Management** (`/mode`): Switch between FOCUS and CHILL modes for emotion-based responses
+- **Image Capture** (`/capture`): Camera snapshot capture
+- **CORS Support**: Ready for web frontend integration
 
 ## Project Structure
 
 ```
 retina/
-├── core/                  # Core computer vision modules
-│   ├── config.py          # Configuration and argument parsing
-│   ├── model.py           # YOLO model wrapper and detection logic
-│   ├── emotion_system.py  # Emotion analysis and mode management
-│   ├── source.py          # Camera and video source handling
-│   ├── utils.py           # Utility functions and FPS counter
-│   ├── visualization.py   # Result visualization and recording
-│   └── main.py            # Standalone demo application
-├── engines/               # Vision engine implementations
-│   ├── __init__.py        # Abstract base classes and data structures
-│   ├── opencv/            # OpenCV-based vision engine
-│   └── yolo/              # YOLO-based vision engine
-├── server/                # API server implementation
-│   └── retina_server.py   # FastAPI server with all endpoints
-├── docs/                  # Documentation
-│   ├── proof-of-concept.md # Original API specification
-│   └── active-context.md   # Current development context
-├── requirements.txt        # Consolidated dependencies
-└── run_server.py          # Simple server runner script
+├── core/                           # Core computer vision modules
+│   ├── config.py                   # Configuration and argument parsing
+│   ├── model.py                    # YOLO model wrapper and detection logic
+│   ├── source.py                   # Camera and video source handling
+│   ├── utils.py                    # Utility functions and FPS counter
+│   ├── visualization.py            # Result visualization and recording
+│   └── main.py                     # Standalone demo application
+├── controllers/                    # High-level workflow controllers
+│   └── facial_recognition_controller.py # Facial recognition workflow
+├── engines/                        # Vision engine implementations
+│   ├── __init__.py                 # Abstract base classes and data structures
+│   └── FacialRecognition/          # Facial recognition module with gesture support
+│       ├── face_capture.py         # Automated face image capture
+│       ├── face_trainer.py         # Face model training
+│       ├── face_recognizer.py      # Face recognition engine
+│       └── gesture_detector.py     # MediaPipe gesture detection
+├── server/                         # FastAPI server implementation
+│   ├── retina_server.py            # Basic FastAPI server
+│   ├── schemas/                    # Pydantic models (empty)
+│   ├── services/                   # Business logic services (empty)
+│   ├── routers/                    # API route handlers (empty)
+│   └── dependencies/               # Dependency injection (empty)
+├── docs/                           # Documentation
+│   ├── proof-of-concept.md         # Original API specification
+│   └── active-context.md           # Development context
+├── requirements.txt                # Python dependencies
+├── run_server.py                   # Server runner script
+└── yolo11n_ncnn_model/             # NCNN optimized YOLO model
 ```
 
 ## Installation
@@ -123,145 +137,48 @@ For detailed Docker documentation, see [docker/README.md](docker/README.md).
 
 ## Quick Start
 
-### Start the API Server
+### Run the Standalone Demo (Recommended)
+
+The standalone demo provides the full computer vision experience with YOLO detection and facial recognition:
 
 ```bash
-# Simple server startup
-python run_server.py
+# Activate virtual environment (if using one)
+.\venv\scripts\activate
 
-# Or run directly with custom configuration
-python -c "
-from retina.vision_engines.yolo_engine import YOLOVisionEngine
-from server.retina_server import RetinaServer
+# Run with USB camera and 720p resolution
+python .\core\main.py --model=yolo11n_ncnn_model --source=usb0 --resolution=1280x720
 
-config = {
-    'vision_engine': {
-        'model_path': 'yolo11n.pt',
-        'confidence_threshold': 0.5,
-        'initial_mode': 'FOCUS'
-    }
-}
-
-server = RetinaServer(config=config)
-server.run()
-"
+# Or with different sources
+python .\core\main.py --model=yolo11n_ncnn_model --source=image.jpg
+python .\core\main.py --model=yolo11n_ncnn_model --source=video.mp4
 ```
 
-The server will start on `http://localhost:6000` with the following endpoints:
+**Interactive Controls:**
+- `q` or `Q`: Quit the application
+- `s` or `S`: Pause detection (press any key to resume)
+- `r` or `R`: Toggle facial recognition mode
+- `d` or `D`: Disable facial recognition and reset workflow
+- 👍 **Thumbs-up gesture**: Start automated face capture & training
 
-- `GET /` - API information and available endpoints
+### Start the FastAPI Server
+
+The server provides basic camera capture functionality:
+
+```bash
+# Activate virtual environment first
+.\venv\scripts\activate
+
+# Start the server
+python .\run_server.py
+```
+
+The server will start on `http://localhost:8000` with the following endpoints:
+
 - `GET /health` - Health check and server status
-- `POST /identify` - Identify persons from images
-- `WebSocket /observe` - Real-time observation
 - `POST /capture` - Capture camera snapshots
-- `POST /mode/{mode}` - Set vision engine mode
-- `POST /mode/toggle` - Toggle between FOCUS and CHILL modes
+- `GET /docs` - Interactive API documentation
 
 ## API Endpoints
-
-### POST /identify
-
-Identifies a person from an image buffer.
-
-**Request Body:**
-
-```json
-{
-  "name": "string (optional)",
-  "image": "base64-encoded-image-data"
-}
-```
-
-**Response:**
-
-```json
-{
-  "id": "camera1",
-  "name": "Anna",
-  "similarity": 0.92,
-  "confidence": "high",
-  "metadata": {
-    "relationshipType": "friend",
-    "lastSeen": "2025-01-20T14:30:00Z",
-    "interactionCount": 1,
-    "emotion": "normal",
-    "emotionExplanation": "Person detected with neutral expression"
-  }
-}
-```
-
-**cURL Example:**
-
-```bash
-curl -X POST http://localhost:6000/identify \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "John",
-    "image": "base64-encoded-image-data"
-  }'
-```
-
-### WebSocket /observe?id=camera1
-
-Establishes a real-time observation connection for continuous person detection.
-
-**Connection:**
-
-```javascript
-const socket = new WebSocket('ws://localhost:6000/observe?id=camera1');
-socket.onmessage = (event) => {
-  console.log(JSON.parse(event.data));
-};
-```
-
-**Message Format:**
-
-```json
-{
-  "id": "camera1",
-  "name": "Anna",
-  "similarity": 0.9,
-  "confidence": "high",
-  "metadata": {
-    "relationshipType": "friend",
-    "lastSeen": "2025-01-20T14:30:00Z",
-    "interactionCount": 1,
-    "emotion": "happy",
-    "emotionExplanation": "Person detected with positive objects nearby",
-    "objectCount": 5
-  }
-}
-```
-
-### POST /capture
-
-Captures a snapshot from the specified camera.
-
-**Request Body:**
-
-```json
-{
-  "camera_id": "camera1"
-}
-```
-
-**Response:**
-
-```json
-{
-  "message": "Image captured successfully",
-  "image": "base64-encoded-image-data",
-  "timestamp": "2025-01-20T14:35:22Z"
-}
-```
-
-**cURL Example:**
-
-```bash
-curl -X POST http://localhost:6000/capture \
-  -H "Content-Type: application/json" \
-  -d '{"camera_id": "camera1"}'
-```
 
 ### GET /health
 
@@ -272,78 +189,69 @@ Returns server health and status information.
 ```json
 {
   "status": "healthy",
-  "vision_engine_initialized": true,
-  "active_connections": 2,
-  "current_mode": "FOCUS"
+  "version": "1.0.0",
+  "active_connections": 0,
+  "model_loaded": false
 }
 ```
 
-### POST /mode/{mode}
+**cURL Example:**
 
-Set the vision engine mode (FOCUS or CHILL).
+```bash
+curl http://localhost:8000/health
+```
 
-**Parameters:**
+### POST /capture
 
-- `mode`: Either "FOCUS" or "CHILL"
+Captures a snapshot from the default camera (camera index 0).
+
+**Request Body:** None required
 
 **Response:**
 
 ```json
 {
-  "message": "Mode set to FOCUS"
+  "image_base64": "base64-encoded-image-data"
 }
 ```
 
-### POST /mode/toggle
+**cURL Example:**
 
-Toggle between FOCUS and CHILL modes.
-
-**Response:**
-
-```json
-{
-  "message": "Mode toggled to CHILL"
-}
+```bash
+curl -X POST http://localhost:8000/capture
 ```
 
-## Modes and Emotion System
+### GET /docs
 
-### FOCUS Mode
+Interactive API documentation (Swagger UI) for testing endpoints.
 
-- **Purpose**: Optimized for deep work and concentration
-- **Triggers ANGRY emotion when detecting**: cell phones, laptops, TVs, tablets, books, magazines
-- **Maintains NORMAL emotion for**: person detection, no distractions
-- **Use case**: Perfect for monitoring work environments and productivity
+**Access:** `http://localhost:8000/docs`
 
-### CHILL Mode
-
-- **Purpose**: Relaxed, positive environment monitoring
-- **Triggers HAPPY emotion when detecting**: people, pets (dogs, cats, birds), plants, food, beverages
-- **Maintains NORMAL emotion for**: general objects
-- **Use case**: Ideal for leisure spaces, social areas, or relaxation monitoring
 
 ## Usage Examples
 
-### Using with Python requests
+### Using the FastAPI Server with Python requests
 
 ```python
 import requests
 import base64
+from PIL import Image
+import io
 
-# Read image file
-with open("person.jpg", "rb") as f:
-    image_data = base64.b64encode(f.read()).decode()
+# Check server health
+response = requests.get("http://localhost:8000/health")
+print(f"Server status: {response.json()}")
 
-# Identify person
-response = requests.post("http://localhost:6000/identify", json={
-    "name": "John",
-    "image": image_data
-})
-
+# Capture image from camera
+response = requests.post("http://localhost:8000/capture")
 if response.status_code == 200:
     result = response.json()
-    print(f"Identified: {result['name']} (confidence: {result['confidence']})")
-    print(f"Emotion: {result['metadata']['emotion']}")
+    image_data = base64.b64decode(result['image_base64'])
+    
+    # Save captured image
+    with open("captured_image.jpg", "wb") as f:
+        f.write(image_data)
+    print("Image captured and saved!")
 else:
     print(f"Error: {response.text}")
 ```
@@ -351,87 +259,77 @@ else:
 ### Using with JavaScript/TypeScript
 
 ```javascript
-// Identify person
-async function identifyPerson(imageBuffer, name = null) {
-  const response = await fetch('http://localhost:6000/identify', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      name: name,
-      image: imageBuffer.toString('base64'),
-    }),
-  });
-
-  return await response.json();
+// Check server health
+async function checkHealth() {
+  const response = await fetch('http://localhost:8000/health');
+  const health = await response.json();
+  console.log('Server health:', health);
+  return health;
 }
 
-// Real-time observation
-function startObservation(cameraId = 'camera1') {
-  const socket = new WebSocket(`ws://localhost:6000/observe?id=${cameraId}`);
-
-  socket.onmessage = (event) => {
-    const observation = JSON.parse(event.data);
-    console.log('Detected:', observation);
-
-    if (observation.name === 'unknown') {
-      console.log('Unknown person detected');
-    }
-
-    // Handle emotion-based responses
-    if (observation.metadata?.emotion === 'angry') {
-      console.log(
-        'Distraction detected:',
-        observation.metadata.emotionExplanation
-      );
-    }
-  };
-
-  return socket;
-}
-
-// Capture image
-async function captureImage(cameraId = 'camera1') {
-  const response = await fetch('http://localhost:6000/capture', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      camera_id: cameraId,
-    }),
-  });
-
-  return await response.json();
-}
-
-// Mode management
-async function setMode(mode) {
-  const response = await fetch(`http://localhost:6000/mode/${mode}`, {
+// Capture image from camera
+async function captureImage() {
+  const response = await fetch('http://localhost:8000/capture', {
     method: 'POST',
   });
 
-  return await response.json();
+  if (response.ok) {
+    const result = await response.json();
+    // Display captured image
+    const img = document.createElement('img');
+    img.src = `data:image/jpeg;base64,${result.image_base64}`;
+    document.body.appendChild(img);
+    return result;
+  } else {
+    console.error('Failed to capture image');
+  }
 }
+
+// Example usage
+checkHealth().then(() => {
+  console.log('Server is ready!');
+  captureImage();
+});
 ```
 
-## Standalone Demo
+## Standalone Demo Features
 
-You can also run the standalone YOLO demo for testing and development:
+The standalone demo (`core/main.py`) provides the complete computer vision experience:
+
+### YOLO Object Detection
+- **Real-time Detection**: Live object detection with bounding boxes and confidence scores
+- **Multiple Models**: Support for various YOLO models including NCNN optimized versions
+- **Configurable Thresholds**: Adjustable confidence levels for detection
+- **FPS Monitoring**: Real-time performance metrics
+
+### Facial Recognition System
+- **Gesture-Controlled Workflow**: Thumbs-up gesture triggers automated face capture
+- **Automated Training**: Captured faces are automatically trained into recognition model
+- **Real-time Recognition**: Live face detection and identification
+- **Workflow States**: DISABLED, CAPTURE, TRAINING, RECOGNITION modes
+- **MediaPipe Integration**: Hand gesture detection for hands-free operation
+
+### Input Source Support
+- **USB Cameras**: `--source=usb0`, `--source=usb1`, etc.
+- **Image Files**: `--source=image.jpg`
+- **Video Files**: `--source=video.mp4`
+- **Image Folders**: `--source=./images/`
+
+### Example Commands
 
 ```bash
-python core/main.py --model yolo11n.pt --source usb0 --resolution 1280x720
+# USB camera with 720p resolution
+python .\core\main.py --model=yolo11n_ncnn_model --source=usb0 --resolution=1280x720
+
+# Process a video file
+python .\core\main.py --model=yolo11n_ncnn_model --source=video.mp4
+
+# Process images in a folder
+python .\core\main.py --model=yolo11n_ncnn_model --source=./test_images/
+
+# Record output (requires --resolution)
+python .\core\main.py --model=yolo11n_ncnn_model --source=usb0 --resolution=1280x720 --record
 ```
-
-**Controls:**
-
-- `q` or `Q`: Quit the application
-- `s` or `S`: Pause detection (press any key to resume)
-- `p` or `P`: Save the current frame as an image file
-- `m` or `M`: Toggle between Focus and Chill modes
-- `f` or `F`: Set Focus mode explicitly
-- `c` or `C`: Set Chill mode explicitly
 
 ## Development
 
@@ -450,35 +348,62 @@ python core/main.py --model yolo11n.pt --source usb0 --resolution 1280x720
 
 ### Configuration
 
-The server accepts configuration through the `RetinaServer` constructor:
+The server accepts basic configuration through the `RetinaServer` constructor:
 
 ```python
+from server.retina_server import RetinaServer
+
 config = {
     'vision_engine': {
-        'model_path': 'path/to/your/model.pt',
-        'confidence_threshold': 0.5,
-        'initial_mode': 'FOCUS'  # or 'CHILL'
+        'model_path': 'yolo11n_ncnn_model',
+        'confidence_threshold': 0.5
     }
 }
 
 server = RetinaServer(config=config)
+server.run(host="0.0.0.0", port=8000)
+```
+
+### Standalone Demo Configuration
+
+The demo application supports various command-line options:
+
+```bash
+# Available options
+python .\core\main.py --help
+
+# Common configurations
+--model=yolo11n_ncnn_model    # NCNN optimized model (recommended)
+--model=yolo11n.pt            # Standard PyTorch model
+--source=usb0                 # USB camera
+--resolution=1280x720         # Output resolution
+--thresh=0.5                  # Confidence threshold
+--record                      # Record output video
 ```
 
 ## Troubleshooting
 
 ### Common Issues
 
-- **Model Download**: First run may take time as YOLO models are downloaded automatically
+- **Virtual Environment**: Always activate the virtual environment before running: `.\venv\scripts\activate`
+- **Model Loading**: First run may take time as YOLO models are downloaded/initialized
 - **Camera Access**: Ensure camera permissions and that no other application is using the camera
-- **WebSocket Connections**: Check browser console for connection errors and ensure server is running
 - **Import Errors**: Make sure you're running from the project root directory
+- **Missing Dependencies**: Install requirements with `pip install -r requirements.txt`
 
 ### Performance Tips
 
-- Use smaller YOLO models (`yolo11n.pt`) for faster inference
-- Reduce resolution for real-time applications
-- Adjust confidence thresholds based on your use case
-- Consider using GPU acceleration if available
+- **Use NCNN Models**: `yolo11n_ncnn_model` provides better performance than standard PyTorch models
+- **Reduce Resolution**: Lower resolutions (640x480) improve real-time performance
+- **Adjust Confidence**: Lower thresholds (0.3-0.4) for better detection, higher (0.6-0.8) for precision
+- **Monitor FPS**: Use the built-in FPS counter to optimize settings
+
+### Development Tips
+
+- **Test Standalone First**: Always test with `core/main.py` before using the server
+- **Check Logs**: Server logs provide detailed error information
+- **Use Interactive Docs**: Visit `http://localhost:8000/docs` for API testing
+- **Camera Index**: Try different camera indices (0, 1, 2) if default doesn't work
 
 ## Raspberry Pi 5 Deployment
 
