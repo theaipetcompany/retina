@@ -1,55 +1,62 @@
 # Retina Computer Vision API
 
-A Python-based computer vision system for real-time object detection using YOLO and facial recognition. The project provides both a standalone demo application and a FastAPI server for basic camera operations. Next step we will design api in object detection and facial recognition.
+A modern Python-based computer vision system featuring **dual-mode architecture** with unified engine design. Provides real-time object detection using YOLO and comprehensive facial recognition with automated workflow support.
 
-## Overview
+## 🏗️ Architecture Overview
 
-The Retina system consists of two main components:
+Retina uses a **clean engine architecture** that separates concerns and enables easy FastAPI integration:
 
-### Standalone Demo (`core/main.py`)
-- **Real-time YOLO Object Detection**: Live object detection with configurable models
-- **Facial Recognition**: Gesture-controlled face capture, training, and recognition
-- **Multiple Input Sources**: Support for USB cameras, images, videos, and folders
-- **Interactive Controls**: Keyboard shortcuts and thumbs-up gesture detection
+### **Dual-Mode System**
+1. **Full-Featured Standalone Demo** (`core/main.py`) - Complete computer vision experience
+2. **FastAPI Server** (`server/retina_server.py`) - API-ready endpoints for web integration
 
-### FastAPI Server (`server/retina_server.py`)
-- **Health Monitoring** (`/health`): Server health and status checks
-- **Image Capture** (`/capture`): Camera snapshot capture
-- **CORS Support**: Ready for web frontend integration
+### **Unified Engine Architecture**
+- **Object Detection Engine**: YOLO-based detection with NCNN optimization
+- **Facial Recognition Engine**: Complete workflow with gesture control
+- **Standardized Interfaces**: Consistent APIs across all vision engines
+- **FastAPI Ready**: Clean separation for easy web service integration
 
-## Project Structure
+## 📁 Project Structure
 
 ```
 retina/
 ├── core/                           # Core computer vision modules
-│   ├── config.py                   # Configuration and argument parsing
-│   ├── model.py                    # YOLO model wrapper and detection logic
+│   ├── config.py                   # Configuration and argument parsing  
+│   ├── main.py                     # 🎯 Standalone demo (FULL FEATURED)
 │   ├── source.py                   # Camera and video source handling
 │   ├── utils.py                    # Utility functions and FPS counter
-│   ├── visualization.py            # Result visualization and recording
-│   └── main.py                     # Standalone demo application
-├── controllers/                    # High-level workflow controllers
-│   └── facial_recognition_controller.py # Facial recognition workflow
-├── engines/                        # Vision engine implementations
-│   ├── __init__.py                 # Abstract base classes and data structures
-│   └── FacialRecognition/          # Facial recognition module with gesture support
-│       ├── face_capture.py         # Automated face image capture
-│       ├── face_trainer.py         # Face model training
-│       ├── face_recognizer.py      # Face recognition engine
+│   └── visualization.py            # Result visualization and recording
+├── engines/                        # 🚀 Unified Vision Engine Architecture
+│   ├── __init__.py                 # Abstract base classes (VisionEngine, FacialRecognitionEngine)
+│   ├── ObjectDetection/            # YOLO object detection engine
+│   │   ├── __init__.py             # Engine exports
+│   │   └── yolo_engine.py          # YOLO engine implementation
+│   └── FacialRecognition/          # Comprehensive facial recognition engine
+│       ├── __init__.py             # Engine exports  
+│       ├── facial_recognition_engine.py # 🎯 Main engine orchestrator
+│       ├── face_capture.py         # Face capture component
+│       ├── face_trainer.py         # Model training component
+│       ├── face_recognizer.py      # Recognition component
 │       └── gesture_detector.py     # MediaPipe gesture detection
 ├── server/                         # FastAPI server implementation
-│   ├── retina_server.py            # Basic FastAPI server
-│   ├── schemas/                    # Pydantic models (empty)
-│   ├── services/                   # Business logic services (empty)
-│   ├── routers/                    # API route handlers (empty)
-│   └── dependencies/               # Dependency injection (empty)
+│   ├── retina_server.py            # 🌐 Basic FastAPI server
+│   ├── schemas/                    # Pydantic models (future expansion)
+│   ├── services/                   # Business logic (future expansion)
+│   ├── routers/                    # Route handlers (future expansion)
+│   └── dependencies/               # Dependency injection (future expansion)
 ├── docs/                           # Documentation
-│   ├── proof-of-concept.md         # Original API specification
-│   └── active-context.md           # Development context
 ├── requirements.txt                # Python dependencies
 ├── run_server.py                   # Server runner script
 └── yolo11n_ncnn_model/             # NCNN optimized YOLO model
 ```
+
+### 🏗️ **Engine Architecture Benefits**
+
+- **🔄 Unified Pattern**: Both YOLO and Facial Recognition follow the same architecture
+- **🚀 API-Ready**: Clean interfaces designed for FastAPI integration
+- **🧩 Modular**: Components can be used independently or together
+- **📦 Reusable**: Engines work in demo, API, or batch processing contexts
+- **🔧 Extensible**: Easy to add new vision engines following the same pattern
 
 ## Installation
 
@@ -135,48 +142,62 @@ make cleanup
 
 For detailed Docker documentation, see [docker/README.md](docker/README.md).
 
-## Quick Start
+## 🚀 Quick Start
 
-### Run the Standalone Demo (Recommended)
+### **Option 1: Full-Featured Standalone Demo (Recommended)**
 
-The standalone demo provides the full computer vision experience with YOLO detection and facial recognition:
+Experience the complete computer vision system with both YOLO detection and facial recognition:
 
 ```bash
-# Activate virtual environment (if using one)
+# Activate virtual environment
 .\venv\scripts\activate
 
-# Run with USB camera and 720p resolution
+# Run with USB camera and 720p resolution  
 python .\core\main.py --model=yolo11n_ncnn_model --source=usb0 --resolution=1280x720
 
-# Or with different sources
+# Alternative sources
 python .\core\main.py --model=yolo11n_ncnn_model --source=image.jpg
 python .\core\main.py --model=yolo11n_ncnn_model --source=video.mp4
+python .\core\main.py --model=yolo11n_ncnn_model --source=./images/
 ```
 
-**Interactive Controls:**
-- `q` or `Q`: Quit the application
-- `s` or `S`: Pause detection (press any key to resume)
-- `r` or `R`: Toggle facial recognition mode
-- `d` or `D`: Disable facial recognition and reset workflow
-- 👍 **Thumbs-up gesture**: Start automated face capture & training
+#### **🎮 Interactive Controls**
+- **`q` or `Q`**: Quit the application
+- **`s` or `S`**: Pause detection (press any key to resume)
+- **`r` or `R`**: Toggle facial recognition mode
+- **`d` or `D`**: Disable facial recognition and reset workflow
+- **👍 Thumbs-up gesture**: Start automated face capture & training
 
-### Start the FastAPI Server
+#### **🤖 Automated Workflow**
+1. **Show thumbs-up** to camera → Automatic face capture starts
+2. **Capture completes** → Model training begins automatically  
+3. **Training finishes** → Recognition mode activates automatically
+4. **Real-time recognition** → See your face detected and identified!
 
-The server provides basic camera capture functionality:
+### **Option 2: FastAPI Server (API Integration)**
+
+Start the lightweight server for web integration:
 
 ```bash
-# Activate virtual environment first
+# Activate virtual environment
 .\venv\scripts\activate
 
-# Start the server
+# Start the server  
 python .\run_server.py
 ```
 
-The server will start on `http://localhost:8000` with the following endpoints:
+**Server URL**: `http://localhost:8000`
 
-- `GET /health` - Health check and server status
-- `POST /capture` - Capture camera snapshots
-- `GET /docs` - Interactive API documentation
+#### **🌐 Available Endpoints**
+- **`GET /health`** - Server health and status
+- **`POST /capture`** - Camera snapshot capture  
+- **`GET /docs`** - Interactive API documentation (Swagger UI)
+
+#### **🔮 Future API Endpoints** (Ready for Implementation)
+- **`POST /detect`** - Object detection from images
+- **`POST /recognize`** - Facial recognition from images
+- **`POST /train`** - Train facial recognition models
+- **`WS /stream`** - Real-time video streaming
 
 ## API Endpoints
 
@@ -331,20 +352,74 @@ python .\core\main.py --model=yolo11n_ncnn_model --source=./test_images/
 python .\core\main.py --model=yolo11n_ncnn_model --source=usb0 --resolution=1280x720 --record
 ```
 
-## Development
+## 🛠️ Engine Architecture & Development
 
-### Project Structure Benefits
+### **🏗️ Vision Engine Design**
 
-1. **Modular Design**: Vision engines can be easily swapped or extended
-2. **Clean Separation**: API server, vision logic, and demo code are properly separated
-3. **Reusable Components**: YOLO modules can be used independently or within the API server
-4. **Easy Testing**: Each component can be tested in isolation
+The refactored architecture provides clean, reusable engines that follow consistent patterns:
 
-### Adding New Vision Engines
+#### **Object Detection Engine**
+```python
+from engines.ObjectDetection import YOLOEngine
 
-1. Implement the `VisionEngine` abstract base class in `retina/vision_engines/`
-2. Override all required methods (`initialize`, `detect_objects`, `identify_person`, etc.)
-3. Update server imports to include your new engine
+# Initialize engine
+engine = YOLOEngine()
+engine.initialize({'model_path': 'yolo11n_ncnn_model'})
+
+# Run detection
+detections, count = engine.detect_objects(image, confidence=0.5)
+```
+
+#### **Facial Recognition Engine**  
+```python
+from engines.FacialRecognition import create_facial_recognition_engine
+from engines import FRMode
+
+# Initialize engine
+engine = create_facial_recognition_engine({
+    'names_database': {0: 'Unknown', 1: 'Alice', 2: 'Bob'},
+    'confidence_threshold': 50
+})
+
+# Set mode and process frames
+engine.set_mode(FRMode.RECOGNITION)
+processed_frame, status = engine.process_frame(frame)
+```
+
+### **🚀 FastAPI Integration Ready**
+
+Both engines are designed for seamless FastAPI integration:
+
+```python
+from fastapi import FastAPI
+from engines.ObjectDetection import YOLOEngine
+from engines.FacialRecognition import create_facial_recognition_engine
+
+app = FastAPI()
+
+# Initialize engines once
+yolo_engine = YOLOEngine()
+yolo_engine.initialize({'model_path': 'yolo11n_ncnn_model'})
+
+fr_engine = create_facial_recognition_engine()
+
+@app.post("/detect")
+async def detect_objects(image_data: bytes):
+    detections, count = yolo_engine.detect_objects(image, 0.5)
+    return {"detections": detections, "count": count}
+
+@app.post("/recognize")  
+async def recognize_faces(image_data: bytes):
+    processed_frame, status = fr_engine.process_frame(image)
+    return {"status": status}
+```
+
+### **🔧 Adding New Vision Engines**
+
+1. **Create engine class** implementing the appropriate abstract base class
+2. **Follow the pattern**: `initialize()`, `process_frame()`, etc.
+3. **Add to engines directory** with proper `__init__.py` exports
+4. **Use in demo or API** - consistent interface across all engines
 
 ### Configuration
 
@@ -499,11 +574,26 @@ This project builds upon Ultralytics YOLO implementation and follows the same AG
 4. Add tests if applicable
 5. Submit a pull request
 
-## Roadmap
+## 🗺️ Roadmap
 
-- [ ] Enhanced facial recognition with deep learning models
-- [ ] Multi-camera support with camera management
-- [ ] Integration with external AI services (LLaMA.cpp, etc.)
-- [ ] Mobile API client libraries
-- [ ] Docker containerization for easy deployment
-- [ ] Kubernetes deployment manifests
+### ✅ **Completed (October 2025)**
+- [x] **Unified Engine Architecture** - Clean, reusable vision engines
+- [x] **YOLO Object Detection Engine** - NCNN optimized with standardized interface
+- [x] **Comprehensive Facial Recognition Engine** - Complete workflow with gesture control
+- [x] **Dual-Mode System** - Standalone demo + FastAPI server
+- [x] **Type Safety** - Full mypy type checking compliance
+- [x] **Automated Workflow** - Thumbs-up gesture → capture → training → recognition
+
+### 🚧 **Next Steps**
+- [ ] **Complete FastAPI Integration** - Add detection and recognition endpoints
+- [ ] **WebSocket Streaming** - Real-time video processing via WebSocket
+- [ ] **Multi-camera Support** - Camera management and switching
+- [ ] **Enhanced Models** - Integration with more advanced recognition models
+- [ ] **Mobile API Clients** - React Native / Flutter integration libraries
+- [ ] **Kubernetes Deployment** - Production-ready container orchestration
+
+### 🔮 **Future Vision**
+- [ ] **Edge AI Integration** - LLaMA.cpp and other edge AI services
+- [ ] **Cloud Deployment** - AWS/GCP/Azure deployment templates  
+- [ ] **Real-time Analytics** - Performance monitoring and analytics dashboard
+- [ ] **Plugin Architecture** - Third-party engine integration system

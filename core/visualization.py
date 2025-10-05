@@ -122,7 +122,7 @@ class Visualizer:
             frame: Frame with FR status drawn
         """
         # Import FRMode here to avoid circular imports
-        from controllers.facial_recognition_controller import FRMode
+        from engines import FRMode
         
         # Define colors for different modes
         mode_colors = {

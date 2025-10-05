@@ -6,7 +6,7 @@ This script demonstrates object detection using YOLO models with various input s
 including images, videos, and camera feeds.
 """
 
-import cv2 # pylint: disable=import-error
+import cv2
 import sys
 from pathlib import Path
 
@@ -16,17 +16,15 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 # Import our custom modules from core/
 from core.config import Config, parse_arguments, validate_model_path, parse_resolution, validate_recording_settings
 from core.utils import determine_source_type, FPSCounter
-from core.model import YOLODetector
 from core.source import create_source
 from core.visualization import Visualizer, Recorder
 
-# Import from controllers/ at project root
-from controllers.facial_recognition_controller import FacialRecognitionController, FRMode
-
+# Import engines from engines/
+from engines.ObjectDetection import YOLOEngine
+from engines.FacialRecognition import create_facial_recognition_engine
+from engines import FRMode
 
 def main():
-    """Main function for YOLO object detection."""
-    # Parse command-line arguments
     args = parse_arguments()
     
     # Extract arguments
@@ -50,8 +48,15 @@ def main():
     if record_enabled:
         validate_recording_settings(record_enabled, source_type, resolution_str)
     
-    # Initialize detector
-    detector = YOLODetector(model_path)
+    # Initialize YOLO engine
+    detector = YOLOEngine()
+    engine_config = {
+        'model_path': model_path,
+        'task': 'detect'
+    }
+    if not detector.initialize(engine_config):
+        print(f"[ERROR] Failed to initialize YOLO engine with model: {model_path}")
+        return
     
     # Initialize source
     source = create_source(source_type, source_path, additional_info, width, height)
@@ -67,15 +72,21 @@ def main():
     # Initialize FPS counter
     fps_counter = FPSCounter()
     
-    # Initialize Facial Recognition Controller with gesture detection
-    fr_controller = FacialRecognitionController(enable_gesture=True)
-    print("\n [INFO] Facial Recognition Controller initialized")
+    # Initialize Facial Recognition Engine with gesture detection
+    fr_engine = create_facial_recognition_engine({
+        'enable_gesture': True,
+        'dataset_dir': 'engines/FacialRecognition/dataset',
+        'trainer_dir': 'engines/FacialRecognition/trainer',
+        'model_path': 'engines/FacialRecognition/trainer/trainer.yml',
+        'names_database': {0: 'Unknown', 1: 'bennn', 2: 'sang'},
+        'confidence_threshold': 50
+    })
+    print("\n [INFO] Facial Recognition Engine initialized")
     print(" [INFO] 👍 Show THUMBS UP gesture to start automated face capture & training")
     print(" [INFO] Press 'r' to toggle recognition, 'd' to disable FR, 'q' to quit")
     
     # Main processing loop
     while True:
-        # Start timing for FPS calculation
         fps_counter.start()
         
         # Read frame from source
@@ -87,18 +98,18 @@ def main():
         if resize_enabled:
             frame = cv2.resize(frame, (width, height))
         
-        # Run detection
-        detections, object_count = detector.detect(frame, conf_threshold)
+        # Run detection using YOLO engine
+        detections, object_count = detector.detect_objects(frame, conf_threshold)
         
         # Draw detections on frame
         frame = visualizer.draw_detections(frame, detections)
         
-        # Always process frame through FR controller (includes gesture detection)
-        frame, fr_status = fr_controller.process_frame(frame)
+        # Always process frame through FR engine (includes gesture detection)
+        frame, fr_status = fr_engine.process_frame(frame)
         
         # Draw FR status if mode is active
-        if fr_controller.mode != FRMode.DISABLED or fr_status.get('message'):
-            frame = visualizer.draw_face_recognition_status(frame, fr_controller.mode, fr_status)
+        if fr_engine.mode != FRMode.DISABLED or fr_status.get('message'):
+            frame = visualizer.draw_face_recognition_status(frame, fr_engine.mode, fr_status)
         
         # Draw info (FPS, object count) on frame
         frame = visualizer.draw_info(
@@ -129,10 +140,10 @@ def main():
         elif key == ord('s') or key == ord('S'):  # Pause
             cv2.waitKey(0)
         elif key == ord('r') or key == ord('R'):  # Toggle recognition (manual)
-            result = fr_controller.activate_recognition_mode()
+            result = fr_engine.set_mode(FRMode.RECOGNITION)
             print(f" [INFO] {result['message']}")
         elif key == ord('d') or key == ord('D'):  # Disable FR and reset workflow
-            result = fr_controller.reset_workflow()
+            result = fr_engine.reset_workflow()
             print(f" [INFO] {result['message']}")
     
     # Clean up

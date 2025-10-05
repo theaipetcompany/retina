@@ -1,6 +1,6 @@
 import cv2
 import numpy as np
-from typing import Dict, Optional, Tuple
+from typing import Dict, Optional, Tuple, Any
 import mediapipe as mp
 
 
@@ -8,7 +8,7 @@ class GestureDetector:
     def __init__(self, enabled: bool = True):
 
         self.is_enabled = enabled
-        self.last_detection = None
+        self.last_detection: Optional[Dict[str, Any]] = None
         
         # Initialize MediaPipe Hands
         self.mp_hands = mp.solutions.hands

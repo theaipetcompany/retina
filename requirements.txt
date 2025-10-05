@@ -32,3 +32,6 @@ ncnn==1.0.20250916  # Lightweight inference backend for ARM64
 
 # MediaPipe for facial recognition
 mediapipe==0.10.21
+
+# Mypy for type checking
+mypy==1.18.2

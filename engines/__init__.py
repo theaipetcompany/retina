@@ -1,178 +1,167 @@
 """
-Vision Engines Package
+Vision Engine Architecture
 
-This package contains different computer vision engine implementations
-that can be easily swapped in and out of the Retina API server.
-
-Located in retina/vision_engines/ for better project organization.
+This module provides abstract base classes for vision engines that can be used
+across different computer vision tasks. The architecture is designed to support
+easy integration with FastAPI and other applications.
 """
 
 from abc import ABC, abstractmethod
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, Any, List, Tuple
 import numpy as np
-from datetime import datetime
+from enum import Enum
+
+
+class DetectionResult:
+    """
+    Standardized detection result format for all vision engines.
+    """
+    
+    def __init__(self, bbox: Tuple[int, int, int, int], class_idx: int, 
+                 class_name: str, confidence: float):
+        """
+        Initialize a detection result.
+        
+        Args:
+            bbox: Bounding box coordinates (xmin, ymin, xmax, ymax)
+            class_idx: Class index/ID
+            class_name: Human-readable class name
+            confidence: Detection confidence score (0.0 to 1.0)
+        """
+        self.bbox = bbox
+        self.class_idx = class_idx
+        self.class_name = class_name
+        self.confidence = confidence
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert detection result to dictionary format."""
+        return {
+            'bbox': self.bbox,
+            'class_idx': self.class_idx,
+            'class_name': self.class_name,
+            'confidence': self.confidence
+        }
 
 
 class VisionEngine(ABC):
     """
-    Abstract base class for vision engines.
-
-    All vision engines must implement these methods to be compatible
-    with the Retina API server.
+    Abstract base class for all vision engines.
+    
+    This class defines the standard interface that all vision engines must implement.
+    It ensures consistency across different computer vision tasks and makes it easy
+    to integrate engines with FastAPI or other applications.
     """
-
+    
     @abstractmethod
     def initialize(self, config: Dict[str, Any]) -> bool:
         """
-        Initialize the vision engine with configuration.
-
+        Initialize the vision engine with configuration parameters.
+        
         Args:
-            config: Configuration dictionary containing model paths,
-                   thresholds, and other engine-specific settings
-
+            config: Configuration dictionary containing engine-specific parameters
+            
         Returns:
             bool: True if initialization successful, False otherwise
         """
         pass
-
+    
     @abstractmethod
-    def detect_objects(self, image: np.ndarray, confidence_threshold: float = 0.5) -> List[Dict[str, Any]]:
+    def detect_objects(self, image: np.ndarray, confidence_threshold: float = 0.5) -> Tuple[List[Dict[str, Any]], int]:
         """
         Detect objects in an image.
-
-        Args:
-            image: Input image as numpy array (BGR format)
-            confidence_threshold: Minimum confidence for detections
-
-        Returns:
-            List of detection dictionaries with keys:
-            - class_name: Name of detected object class
-            - confidence: Confidence score (0-1)
-            - bbox: Bounding box coordinates (xmin, ymin, xmax, ymax)
-            - class_idx: Class index in model
-        """
-        pass
-
-    @abstractmethod
-    def identify_person(self, image: np.ndarray, name: Optional[str] = None) -> Dict[str, Any]:
-        """
-        Identify a person from an image.
-
+        
         Args:
             image: Input image as numpy array
-            name: Optional name hint for identification
-
+            confidence_threshold: Minimum confidence threshold for detections
+            
         Returns:
-            Dictionary containing:
-            - id: Camera/source identifier
-            - name: Identified name or "unknown"
-            - similarity: Similarity score (0-1)
-            - confidence: Confidence level ("high", "medium", "low")
-            - metadata: Additional metadata (relationshipType, lastSeen, etc.)
+            Tuple containing:
+            - List of detection dictionaries
+            - Total count of detected objects
         """
         pass
-
-    @abstractmethod
-    def capture_frame(self, camera_id: str = "camera1") -> Dict[str, Any]:
-        """
-        Capture a frame from the specified camera.
-
-        Args:
-            camera_id: Identifier for the camera source
-
-        Returns:
-            Dictionary containing:
-            - message: Success message
-            - image: Base64 encoded image data
-            - timestamp: ISO format timestamp
-        """
-        pass
-
-    @abstractmethod
-    def start_realtime_observation(self, camera_id: str = "camera1") -> Any:
-        """
-        Start real-time observation from camera.
-
-        Args:
-            camera_id: Identifier for the camera source
-
-        Returns:
-            Generator or iterator yielding observation results
-        """
-        pass
-
-    @abstractmethod
-    def stop_realtime_observation(self) -> bool:
-        """
-        Stop real-time observation.
-
-        Returns:
-            bool: True if stopped successfully
-        """
-        pass
-
+    
     @abstractmethod
     def get_engine_info(self) -> Dict[str, Any]:
         """
-        Get information about the vision engine.
-
+        Get information about the engine.
+        
         Returns:
-            Dictionary containing engine metadata (name, version, capabilities, etc.)
+            Dict containing engine information (name, version, capabilities, etc.)
         """
+        pass
+    
+    def is_initialized(self) -> bool:
+        """
+        Check if the engine is properly initialized.
+        
+        Returns:
+            bool: True if initialized, False otherwise
+        """
+        return hasattr(self, '_initialized') and self._initialized
+
+
+class FRMode(Enum):
+    """Facial Recognition operating modes."""
+    DISABLED = 0
+    CAPTURE = 1
+    TRAINING = 2
+    RECOGNITION = 3
+
+
+class FacialRecognitionResult:
+    """
+    Standardized facial recognition result format.
+    """
+    
+    def __init__(self, face_id: int, name: str, confidence: float, 
+                 bbox: Tuple[int, int, int, int]):
+        """
+        Initialize a facial recognition result.
+        
+        Args:
+            face_id: Recognized face ID
+            name: Person's name
+            confidence: Recognition confidence score
+            bbox: Face bounding box coordinates (x, y, w, h)
+        """
+        self.face_id = face_id
+        self.name = name
+        self.confidence = confidence
+        self.bbox = bbox
+    
+    def to_dict(self) -> Dict[str, Any]:
+        """Convert facial recognition result to dictionary format."""
+        return {
+            'face_id': self.face_id,
+            'name': self.name,
+            'confidence': self.confidence,
+            'bbox': self.bbox
+        }
+
+
+class FacialRecognitionEngine(ABC):
+    """
+    Abstract base class for facial recognition engines.
+    
+    Simple orchestrator interface for facial recognition workflow.
+    """
+    
+    @abstractmethod
+    def initialize(self, config: Dict[str, Any]) -> bool:
+        """Initialize the facial recognition engine."""
+        pass
+    
+    @abstractmethod
+    def set_mode(self, mode: FRMode) -> Dict[str, Any]:
+        """Set the facial recognition mode."""
+        pass
+    
+    @abstractmethod
+    def process_frame(self, frame: np.ndarray) -> Tuple[np.ndarray, Dict[str, Any]]:
+        """Process frame based on current mode."""
         pass
 
 
-class DetectionResult:
-    """Standardized detection result format."""
-
-    def __init__(self, class_name: str, confidence: float, bbox: Tuple[int, int, int, int],
-                 class_idx: int = -1):
-        self.class_name = class_name
-        self.confidence = confidence
-        self.bbox = bbox  # (xmin, ymin, xmax, ymax)
-        self.class_idx = class_idx
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            'class_name': self.class_name,
-            'confidence': self.confidence,
-            'bbox': self.bbox,
-            'class_idx': self.class_idx
-        }
-
-
-class IdentificationResult:
-    """Standardized person identification result format."""
-
-    def __init__(self, camera_id: str, name: str, similarity: float, confidence: str,
-                 metadata: Optional[Dict[str, Any]] = None):
-        self.camera_id = camera_id
-        self.name = name
-        self.similarity = similarity
-        self.confidence = confidence  # "high", "medium", "low"
-        self.metadata = metadata or {}
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            'id': self.camera_id,
-            'name': self.name,
-            'similarity': self.similarity,
-            'confidence': self.confidence,
-            'metadata': self.metadata
-        }
-
-
-class CaptureResult:
-    """Standardized capture result format."""
-
-    def __init__(self, camera_id: str, image_data: str, timestamp: Optional[str] = None):
-        self.camera_id = camera_id
-        self.image_data = image_data  # Base64 encoded
-        self.timestamp = timestamp or datetime.utcnow().isoformat() + "Z"
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            'message': f'Image captured successfully from {self.camera_id}',
-            'image': self.image_data,
-            'timestamp': self.timestamp
-        }
+__all__ = ['VisionEngine', 'DetectionResult', 'FacialRecognitionEngine', 
+           'FacialRecognitionResult', 'FRMode']
