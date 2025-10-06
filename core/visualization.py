@@ -1,51 +1,50 @@
 """
-Visualization module for Retina computer vision system.
+Visualization module for YOLO object detection.
 """
 
 import cv2 # pylint: disable=import-error
-from config import Config
-from engine import DetectionResult
+from core.config import Config
 
 
 class Visualizer:
     """Class for visualizing detection results."""
-
+    
     def __init__(self, bbox_colors=None):
         """
         Initialize the visualizer.
-
+        
         Args:
             bbox_colors: List of colors for bounding boxes
         """
         self.bbox_colors = bbox_colors or Config.BBOX_COLORS
-
+    
     def draw_detections(self, frame, detections):
         """
         Draw detection bounding boxes and labels on the frame.
-
+        
         Args:
             frame: Input image frame
-            detections: List of DetectionResult objects
-
+            detections: List of detection results from YOLODetector
+            
         Returns:
             frame: Frame with detections drawn
         """
         for detection in detections:
-            xmin, ymin, xmax, ymax = detection.bbox
-            class_idx = detection.class_idx or 0  # Default to 0 if not provided
-            class_name = detection.class_name
-            conf = detection.confidence
-
+            xmin, ymin, xmax, ymax = detection['bbox']
+            class_idx = detection['class_idx']
+            class_name = detection['class_name']
+            conf = detection['confidence']
+            
             # Get color for this class
             color = self.bbox_colors[class_idx % len(self.bbox_colors)]
-
+            
             # Draw bounding box
             cv2.rectangle(frame, (xmin, ymin), (xmax, ymax), color, 2)
-
+            
             # Draw label
             label = f'{class_name}: {int(conf*100)}%'
             self._draw_label(frame, label, xmin, ymin, color)
-
+        
         return frame
     
     def _draw_label(self, frame, label, x, y, color):
@@ -73,17 +72,14 @@ class Visualizer:
             1
         )
     
-    def draw_info(self, frame, fps=None, object_count=0, mode=None, emotion=None, emotion_explanation=""):
+    def draw_info(self, frame, fps=None, object_count=0):
         """
-        Draw information like FPS, object count, mode, and emotion on the frame.
+        Draw information like FPS, object count on the frame.
         
         Args:
             frame: Input image frame
             fps: Current FPS value
             object_count: Number of detected objects
-            mode: Current system mode
-            emotion: Current emotion
-            emotion_explanation: Explanation for the current emotion
             
         Returns:
             frame: Frame with information drawn
@@ -111,76 +107,60 @@ class Visualizer:
             2
         )
         
-        # Draw mode and emotion information
-        if mode is not None:
-            # Define colors for mode and emotion
-            mode_colors = {
-                'FOCUS': (255, 0, 255),  # Magenta
-                'CHILL': (0, 255, 255)   # Cyan
-            }
-            emotion_colors = {
-                'ANGRY': (0, 0, 255),    # Red
-                'HAPPY': (0, 255, 0),    # Green
-                'NORMAL': (255, 255, 0)  # Yellow
-            }
+        return frame
+    
+    def draw_face_recognition_status(self, frame, mode, status_info):
+        """
+        Draw facial recognition mode and status information.
+        
+        Args:
+            frame: Input image frame
+            mode: Current FR mode (FRMode enum)
+            status_info: Status information dictionary
             
-            mode_color = mode_colors.get(mode, (255, 255, 255))
-            emotion_color = emotion_colors.get(emotion, (255, 255, 255)) if emotion else (255, 255, 255)
-            
-            # Draw mode
+        Returns:
+            frame: Frame with FR status drawn
+        """
+        # Import FRMode here to avoid circular imports
+        from engines import FRMode
+        
+        # Define colors for different modes
+        mode_colors = {
+            FRMode.DISABLED: (128, 128, 128),  # Gray
+            FRMode.CAPTURE: (0, 165, 255),     # Orange
+            FRMode.TRAINING: (0, 255, 255),    # Yellow
+            FRMode.RECOGNITION: (0, 255, 0)    # Green
+        }
+        
+        color = mode_colors.get(mode, (255, 255, 255))
+        
+        # Draw mode indicator in top-right corner
+        mode_text = f"FR Mode: {mode.name}"
+        text_size = cv2.getTextSize(mode_text, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2)[0]
+        x_pos = frame.shape[1] - text_size[0] - 10
+        
+        cv2.putText(
+            frame,
+            mode_text,
+            (x_pos, 30),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            color,
+            2
+        )
+        
+        # Draw status message if available
+        if status_info.get('message'):
             cv2.putText(
                 frame,
-                f'MODE: {mode}',
-                (10, 80),
+                status_info['message'],
+                (x_pos, 60),
                 cv2.FONT_HERSHEY_SIMPLEX,
-                0.8,
-                mode_color,
-                2
+                0.5,
+                color,
+                1
             )
-            
-            # Draw emotion
-            if emotion is not None:
-                cv2.putText(
-                    frame,
-                    f'EMOTION: {emotion}',
-                    (10, 110),
-                    cv2.FONT_HERSHEY_SIMPLEX,
-                    0.8,
-                    emotion_color,
-                    2
-                )
-                
-                # Draw emotion explanation if provided
-                if emotion_explanation:
-                    # Split long explanations into multiple lines
-                    max_chars = 50
-                    if len(emotion_explanation) > max_chars:
-                        words = emotion_explanation.split()
-                        lines = []
-                        current_line = ""
-                        for word in words:
-                            if len(current_line + word) < max_chars:
-                                current_line += word + " "
-                            else:
-                                lines.append(current_line.strip())
-                                current_line = word + " "
-                        if current_line:
-                            lines.append(current_line.strip())
-                    else:
-                        lines = [emotion_explanation]
-                    
-                    # Draw explanation lines
-                    for i, line in enumerate(lines[:2]):  # Max 2 lines
-                        cv2.putText(
-                            frame,
-                            line,
-                            (10, 140 + i * 25),
-                            cv2.FONT_HERSHEY_SIMPLEX,
-                            0.5,
-                            (200, 200, 200),
-                            1
-                        )
-       
+        
         return frame
 
 

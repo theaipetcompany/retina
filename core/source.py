@@ -3,7 +3,7 @@ Module for handling different input sources for YOLO object detection.
 """
 
 import cv2 # pylint: disable=import-error
-from utils import get_image_files_from_folder
+from core.utils import get_image_files_from_folder
 
 
 class ImageSource:
