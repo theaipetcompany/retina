@@ -6,18 +6,59 @@ Provides a clean interface for FastAPI integration without duplicating functiona
 """
 
 import sys
+import os
 from pathlib import Path
-from typing import Dict, Any, List, Tuple, Optional
+from typing import Dict, Any, Tuple, Optional
 import numpy as np
 
 # Add project root to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from engines import FacialRecognitionEngine, FacialRecognitionResult, FRMode
+from engines import FacialRecognitionEngine, FRMode
 from engines.FacialRecognition.face_capture import FaceCapture
 from engines.FacialRecognition.face_trainer import FaceTrainer
 from engines.FacialRecognition.face_recognizer import FaceRecognizer
 from engines.FacialRecognition.gesture_detector import GestureDetector
+
+
+def load_id_mapping(mapping_file: str = 'engines/FacialRecognition/trainer/id_mapping.txt') -> Dict[int, str]:
+    """
+    Load person ID to name mapping from file.
+    
+    Args:
+        mapping_file: Path to the id_mapping.txt file
+        
+    Returns:
+        Dictionary mapping person IDs to names, with 0 always mapped to 'Unknown'
+    """
+    names_database = {0: 'Unknown'}
+    
+    if not os.path.exists(mapping_file):
+        print(f"[WARNING] ID mapping file not found: {mapping_file}")
+        print("[INFO] Using default names database: {0: 'Unknown'}")
+        return names_database
+    
+    try:
+        with open(mapping_file, 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    parts = line.split(',')
+                    if len(parts) == 2:
+                        person_id = int(parts[0])
+                        name = parts[1].strip()
+                        names_database[person_id] = name
+        
+        print(f"[INFO] Loaded {len(names_database) - 1} person(s) from ID mapping:")
+        for pid, name in sorted(names_database.items()):
+            if pid != 0:
+                print(f"  ID {pid}: {name}")
+        
+    except Exception as e:
+        print(f"[ERROR] Failed to load ID mapping: {e}")
+        print("[INFO] Using default names database: {0: 'Unknown'}")
+    
+    return names_database
 
 
 class ComprehensiveFacialRecognitionEngine(FacialRecognitionEngine):
@@ -249,16 +290,31 @@ class ComprehensiveFacialRecognitionEngine(FacialRecognitionEngine):
 
 
 def create_facial_recognition_engine(config: Optional[Dict[str, Any]] = None) -> ComprehensiveFacialRecognitionEngine:
+    """
+    Create and initialize a facial recognition engine.
+    
+    Automatically loads person names from id_mapping.txt if no config is provided.
+    
+    Args:
+        config: Optional configuration dictionary. If None, uses defaults with
+                dynamically loaded names from id_mapping.txt
+                
+    Returns:
+        Initialized ComprehensiveFacialRecognitionEngine instance
+    """
     engine = ComprehensiveFacialRecognitionEngine()
     
     # Use default config if none provided
     if config is None:
+        # Load names from id_mapping.txt dynamically
+        names_database = load_id_mapping('engines/FacialRecognition/trainer/id_mapping.txt')
+        
         config = {
             'dataset_dir': 'engines/FacialRecognition/dataset',
             'trainer_dir': 'engines/FacialRecognition/trainer',
             'model_path': 'engines/FacialRecognition/trainer/trainer.yml',
             'enable_gesture': True,
-            'names_database': {0: 'Unknown', 1: 'binh', 2: 'sang'},
+            'names_database': names_database,
             'confidence_threshold': 50
         }
     

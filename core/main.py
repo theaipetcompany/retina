@@ -73,14 +73,8 @@ def main():
     fps_counter = FPSCounter()
     
     # Initialize Facial Recognition Engine with gesture detection
-    fr_engine = create_facial_recognition_engine({
-        'enable_gesture': True,
-        'dataset_dir': 'engines/FacialRecognition/dataset',
-        'trainer_dir': 'engines/FacialRecognition/trainer',
-        'model_path': 'engines/FacialRecognition/trainer/trainer.yml',
-        'names_database': {0: 'Unknown', 1: 'bennn', 2: 'sang'},
-        'confidence_threshold': 50
-    })
+    # Note: names_database is automatically loaded from id_mapping.txt
+    fr_engine = create_facial_recognition_engine()
     print("\n [INFO] Facial Recognition Engine initialized")
     print(" [INFO] 👍 Show THUMBS UP gesture to start automated face capture & training")
     print(" [INFO] Press 'r' to toggle recognition, 'd' to disable FR, 'q' to quit")

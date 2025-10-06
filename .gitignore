@@ -206,5 +206,8 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
+# Facial Recognition Data (generated/trained files)
 dataset/
 trainer/
+server/static/trainers/
+data_test/binh_img

@@ -6,28 +6,20 @@ FastAPI server that wraps the core YOLO detection functionality and provides
 REST endpoints for computer vision operations.
 """
 
-import base64
 import logging
 import sys
 from pathlib import Path
-from typing import Dict, Any, Optional, List
-import cv2
+from typing import Dict, Any, Optional
+
 import uvicorn
-from fastapi import FastAPI, HTTPException, File
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
 
 # Add parent directory to path to enable imports from project root
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-
-# Pydantic models for API requests/responses
-class HealthResponse(BaseModel):
-    """Response model for health check."""
-    status: str
-    version: str
-    active_connections: int
-    model_loaded: bool
+from server.routers import health_router, camera_router, face_recognition_training_router
 
 
 class RetinaServer:
@@ -52,50 +44,36 @@ class RetinaServer:
         )
         
         # Setup logging
-        logging.basicConfig(level=logging.INFO)
+        logging.basicConfig(
+            level=logging.INFO,
+            format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+        )
         self.logger = logging.getLogger(__name__)
         
-        # Setup routes
+        # Setup static files
+        self._setup_static_files()
+        
+        # Include routers
         self._setup_routes()
     
+    def _setup_static_files(self):
+        """Setup static file serving for trainer files."""
+        static_dir = Path("server/static/trainers")
+        static_dir.mkdir(parents=True, exist_ok=True)
+        
+        self.app.mount(
+            "/static",
+            StaticFiles(directory="server/static"),
+            name="static"
+        )
+        self.logger.info("Static files configured")
+    
     def _setup_routes(self):
-        """Setup FastAPI routes."""
+        self.app.include_router(health_router)
+        self.app.include_router(camera_router)
+        self.app.include_router(face_recognition_training_router)
         
-        @self.app.get("/health", response_model=HealthResponse)
-        async def health_check():
-            """Health check endpoint."""
-            return HealthResponse(
-                status="healthy",
-                version="1.0.0",
-                active_connections=len(self.active_connections),
-                model_loaded=self.detector is not None
-            )
-        
-        @self.app.post("/capture")
-        async def capture_image():
-            """Capture an image from the default camera."""
-            try:
-                # Initialize camera
-                cap = cv2.VideoCapture(0)
-                if not cap.isOpened():
-                    raise HTTPException(status_code=500, detail="Cannot access camera")
-                
-                # Capture frame
-                ret, frame = cap.read()
-                cap.release()
-                
-                if not ret:
-                    raise HTTPException(status_code=500, detail="Failed to capture image")
-                
-                # Encode image to base64
-                _, buffer = cv2.imencode('.jpg', frame)
-                image_base64 = base64.b64encode(buffer).decode('utf-8')
-                
-                return {"image_base64": image_base64}
-                
-            except Exception as e:
-                self.logger.error(f"Capture error: {e}")
-                raise HTTPException(status_code=500, detail=str(e))
+        self.logger.info("Routes configured successfully")
     
     def run(self, host: str = "0.0.0.0", port: int = 8000, debug: bool = False):
         """Run the FastAPI server."""

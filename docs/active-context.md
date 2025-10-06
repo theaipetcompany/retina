@@ -2,11 +2,40 @@
 
 ## Current Status
 
-**Project Phase**: Unified Engine Architecture - Complete Refactoring
-**Last Updated**: October 5, 2025
-**Current Focus**: Clean engine architecture with FastAPI-ready design and type safety
+**Project Phase**: Production-Ready System with Complete API
+**Last Updated**: October 6, 2025
+**Current Focus**: Fully integrated FastAPI server with face recognition training and one-click demo launcher
 
-## Recent Changes
+# Recent Changes (October 6, 2025)
+
+### 🚀 Latest Updates
+
+1. **FastAPI Server Complete Integration**
+   - **Face Recognition Training API**: `POST /face-recognition/train`
+   - **One-Click Demo Launcher**: `POST /face-recognition/start-demo`
+   - **Dynamic Name Loading**: Auto-loads from `id_mapping.txt`
+   - **Web Training UI**: `demo_upload.html` with drag-and-drop
+   - **Organized Endpoints**: All face recognition under `/face-recognition` prefix
+
+2. **Server Architecture Improvements**
+   - **Routers**: Clean separation of concerns
+     - `health.py` - System health endpoints
+     - `camera.py` - Camera capture endpoints
+     - `face_recognition_training.py` - Training and demo launcher
+   - **Services**: Business logic layer
+     - `HealthService` - System monitoring
+     - `CameraService` - Camera operations
+     - `FaceRecognitionTrainingService` - Complete ETL training pipeline
+   - **Schemas**: Data validation models
+     - `common.py` - Shared response models
+     - `face_recognition_training.py` - Training-specific models
+   - **Dependencies**: Dependency injection for services
+
+3. **Documentation Overhaul**
+   - **Minimized README**: Reduced from 600 to 129 lines
+   - **QUICKSTART.md**: New 30-second getting started guide
+   - **PROJECT-OVERVIEW.md**: Comprehensive system documentation
+   - **RECENT-UPDATES.md**: Change log and improvements
 
 ### ✅ Completed Tasks (October 2025)
 
@@ -43,34 +72,77 @@
    - **Minimal Abstractions**: Only essential methods in abstract base classes
    - **Direct Delegation**: Engines orchestrate, components implement
 
-## Current Project Structure (Refactored)
+## Current Server Structure (October 6, 2025)
 
 ```
 retina/
-├── core/                           # Core computer vision modules
-│   ├── config.py                   # Configuration and argument parsing
+├── server/                         # FastAPI Server (Production Ready)
+│   ├── retina_server.py            # Main FastAPI application
+│   ├── routers/                    # API endpoints (organized by feature)
+│   │   ├── __init__.py
+│   │   ├── health.py               # GET /health
+│   │   ├── camera.py               # POST /capture
+│   │   └── face_recognition_training.py  # Face recognition endpoints
+│   │       ├── POST /face-recognition/train
+│   │       └── POST /face-recognition/start-demo
+│   ├── services/                   # Business logic layer
+│   │   ├── __init__.py
+│   │   ├── health_service.py       # System monitoring
+│   │   ├── camera_service.py       # Camera operations
+│   │   └── face_recognition_training_service.py  # Complete ETL pipeline
+│   ├── schemas/                    # Pydantic data models
+│   │   ├── __init__.py
+│   │   ├── common.py               # HealthResponse, CaptureResponse
+│   │   └── face_recognition_training.py  # Training schemas
+│   │       ├── FaceRecognitionTrainingResponse
+│   │       └── StandaloneDemoResponse
+│   ├── dependencies/               # Dependency injection
+│   │   ├── __init__.py
+│   │   └── services.py             # Service factories
+│   └── static/
+│       └── trainers/               # Downloadable trained models
+│
+├── core/                           # Standalone Demo
 │   ├── main.py                     # 🎯 Standalone demo (FULL FEATURED)
 │   ├── source.py                   # Camera and video source handling
 │   ├── utils.py                    # Utility functions and FPS counter
 │   └── visualization.py            # Result visualization and recording
 ├── engines/                        # 🚀 Unified Vision Engine Architecture
-│   ├── __init__.py                 # Abstract base classes (VisionEngine, FacialRecognitionEngine)
+│   ├── __init__.py                 # Abstract base classes
 │   ├── ObjectDetection/            # YOLO object detection engine
-│   │   ├── __init__.py             # Exports: YOLOEngine
+│   │   ├── __init__.py             # Engine exports
 │   │   └── yolo_engine.py          # YOLO engine implementation
 │   └── FacialRecognition/          # Comprehensive facial recognition engine
-│       ├── __init__.py             # Exports: create_facial_recognition_engine
-│       ├── facial_recognition_engine.py # 🎯 Main engine orchestrator (~250 lines)
+│       ├── __init__.py             # Engine exports
+│       ├── facial_recognition_engine.py  # Main orchestrator with dynamic name loading
 │       ├── face_capture.py         # Face capture component
 │       ├── face_trainer.py         # Model training component
 │       ├── face_recognizer.py      # Recognition component
-│       └── gesture_detector.py     # MediaPipe gesture detection
+│       ├── gesture_detector.py     # MediaPipe gesture detection
+│       ├── dataset/                # Captured face images (User.{id}.{idx}.jpg)
+│       └── trainer/
+│           ├── trainer.yml         # Trained LBPH model
+│           └── id_mapping.txt      # Person ID to name mapping (dynamic)
+│
+├── docs/                           # Documentation (Reorganized)
+│   ├── PROJECT-OVERVIEW.md         # Complete system overview
+│   ├── RECENT-UPDATES.md           # Latest changes and improvements
+│   ├── training-api.md             # Face recognition API documentation
+│   ├── launch-demo-from-ui.md      # One-click demo launcher guide
+│   ├── engine-architecture.md      # Technical architecture details
+│   ├── proof-of-concept.md         # Demo and testing guide
+│   └── active-context.md           # This file
+│
+├── demo_upload.html                # Web Training UI (drag-and-drop)
+├── README.md                       # Minimized main README (129 lines)
+├── QUICKSTART.md                   # 30-second getting started guide
+├── run_server.py                   # Server entry point
+└── requirements.txt                # Python dependencies
 ├── server/                         # FastAPI server implementation
 │   ├── retina_server.py            # 🌐 Basic FastAPI server
 │   ├── schemas/                    # Pydantic models (future expansion)
 │   ├── services/                   # Business logic (future expansion)
 │   ├── routers/                    # Route handlers (future expansion)
-│   └── dependencies/               # Dependency injection (future expansion)
 ├── docs/                           # Documentation
 │   ├── active-context.md           # Current development context
 │   ├── engine-architecture.md      # 📚 Comprehensive engine documentation
@@ -218,9 +290,35 @@ retina/
 - End-to-end tests for complete workflows
 - Performance tests for real-time features
 
+## API Endpoints (Current)
+
+### Face Recognition (`/face-recognition`)
+```
+POST /face-recognition/train
+├── Purpose: Train face recognition model with uploaded images
+├── Input: multipart/form-data (name, files[])
+├── Process: Face detection → Dataset save → LBPH training
+├── Output: trainer_url, person_id, faces_detected, faces_trained
+└── Updates: id_mapping.txt with new person
+
+POST /face-recognition/start-demo
+├── Purpose: Launch standalone camera demo in new terminal
+├── Input: None
+├── Process: Spawn new process with camera demo
+├── Output: success status, command executed
+└── Platform: Windows (cmd), Linux/Mac (detached process)
+```
+
+### System
+```
+GET  /health   - Server health and status
+POST /capture  - Camera snapshot capture
+GET  /docs     - Swagger UI (http://localhost:8000/docs)
+```
+
 ## Current Working State
 
-The codebase is now in a **production-ready state** with **unified engine architecture**:
+The codebase is now in a **production-ready state** with **complete FastAPI integration**:
 
 ### ✅ **Architecture Complete**
 - **🏗️ Unified Engine Pattern**: Both YOLO and Facial Recognition follow consistent architecture
@@ -232,9 +330,11 @@ The codebase is now in a **production-ready state** with **unified engine archit
 ### ✅ **Production Ready Components**
 - **Standalone Demo**: Full computer vision functionality with both engines
 - **YOLO Engine**: Reusable object detection with NCNN optimization
-- **Facial Recognition Engine**: Complete workflow orchestrator (~250 lines)
-- **FastAPI Server**: Basic functionality ready for endpoint expansion
-- **Documentation**: Comprehensive engine architecture documentation
+- **Facial Recognition Engine**: Complete workflow orchestrator with dynamic name loading
+- **FastAPI Server**: Complete with training API and demo launcher
+- **Web Training UI**: Drag-and-drop interface with real-time feedback
+- **One-Click Launcher**: Start demo from browser
+- **Documentation**: Minimized README + comprehensive guides
 
 ### 🚀 **Ready for FastAPI Integration**
 
@@ -255,7 +355,23 @@ processed_frame, status = engine.process_frame(image)
 ```
 
 ### 🎯 **Current Usage Patterns**
-- **Development/Testing**: Use `core/main.py` for complete computer vision experience
-- **API Development**: Use engines directly for FastAPI endpoint implementation
-- **Component Development**: Modify individual components without affecting engines
-- **Future Expansion**: Add new engines following the established pattern
+
+#### End User Workflow
+1. **Start Server**: `python .\run_server.py`
+2. **Open Web UI**: `demo_upload.html` in browser
+3. **Train Faces**: Upload images → Click "Train Model"
+4. **Launch Demo**: Click "🚀 Launch Camera Demo" button
+5. **Test Recognition**: Press `r` in demo → See faces recognized
+
+#### Developer Workflow
+- **API Testing**: http://localhost:8000/docs (Swagger UI)
+- **Standalone Testing**: `python .\core\main.py --model=yolo11n_ncnn_model --source=usb0`
+- **Component Development**: Modify engines without affecting API
+- **Adding Endpoints**: Follow router → service → schema pattern
+
+#### Integration Workflow
+```python
+# Use engines in custom code
+from engines.FacialRecognition import create_facial_recognition_engine
+engine = create_facial_recognition_engine()  # Auto-loads names from id_mapping.txt
+```
