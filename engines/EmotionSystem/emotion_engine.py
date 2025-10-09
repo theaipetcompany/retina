@@ -21,6 +21,14 @@ from engines.EmotionSystem.emotion_loader import EmotionLoader
 from engines.EmotionSystem.oled_display import OLEDDisplay
 from engines import FRMode
 
+# Try to import LLM decider (optional)
+try:
+    from engines.EmotionSystem.llm_emotion_decider import create_llm_emotion_decider
+    LLM_AVAILABLE = True
+except ImportError:
+    LLM_AVAILABLE = False
+    print("[INFO] LLM emotion decider not available (missing dependencies or API key)")
+
 
 class EmotionEngine:
     """
@@ -46,13 +54,17 @@ class EmotionEngine:
     EXCITING_OBJECTS = ['dog', 'cat', 'bird', 'teddy bear', 'frisbee', 'sports ball', 'kite']
     FOOD_OBJECTS = ['apple', 'banana', 'sandwich', 'orange', 'pizza', 'cake', 'donut']
     
-    def __init__(self, emotions_dir: Optional[str] = None, use_display: bool = True):
+    def __init__(self, emotions_dir: Optional[str] = None, use_display: bool = True, 
+                 use_llm: bool = False, llm_api_key: Optional[str] = None, llm_model: str = "gpt-4o-mini"):
         """
         Initialize the Emotion Engine.
         
         Args:
             emotions_dir: Path to emotions directory (default: engines/EmotionSystem/emotions)
             use_display: Whether to use OLED display (False for testing without hardware)
+            use_llm: Whether to use LLM for emotion decisions (requires OpenAI API key)
+            llm_api_key: OpenAI API key (if None, reads from OPENAI_API_KEY env var)
+            llm_model: OpenAI model to use (default: gpt-4o-mini)
         """
         if emotions_dir is None:
             emotions_dir = str(Path(__file__).parent / "emotions")
@@ -69,6 +81,23 @@ class EmotionEngine:
                 print(f"[WARNING] Could not initialize OLED display: {e}")
                 print("[INFO] Running in simulation mode without display")
                 self.use_display = False
+        
+        # Initialize LLM emotion decider if requested
+        self.use_llm = use_llm and LLM_AVAILABLE
+        self.llm_decider = None
+        
+        if use_llm:
+            if not LLM_AVAILABLE:
+                print("[WARNING] LLM requested but not available. Using rule-based emotions.")
+                self.use_llm = False
+            else:
+                try:
+                    self.llm_decider = create_llm_emotion_decider(api_key=llm_api_key, model=llm_model)
+                    print(f"[INFO] 🤖 LLM Emotion Decider enabled (model: {llm_model})")
+                except Exception as e:
+                    print(f"[ERROR] Failed to initialize LLM decider: {e}")
+                    print("[INFO] Falling back to rule-based emotions")
+                    self.use_llm = False
         
         # State tracking
         self.current_emotion = 'neutral'
@@ -113,6 +142,21 @@ class EmotionEngine:
         
         if has_activity:
             self.last_activity = current_time
+        
+        # Add time_idle to context for LLM
+        time_idle = current_time - self.last_activity
+        context['time_idle'] = time_idle
+        
+        # Use LLM for emotion decision if enabled
+        if self.use_llm and self.llm_decider:
+            try:
+                result = self.llm_decider.decide_emotion(context)
+                return result['emotion']
+            except Exception as e:
+                print(f"[ERROR] LLM decision failed, using rule-based: {e}")
+                # Fall through to rule-based logic
+        
+        # Rule-based emotion logic (fallback or default)
         
         # Priority 1: Gesture reactions (highest priority)
         if fr_status.get('gesture') == 'thumbs_up':
@@ -215,7 +259,7 @@ class EmotionEngine:
         start_time = time.time()
         
         if self.use_display and self.display:
-            # Display on actual OLED
+            # Display on actual OLED - loop continuously until stopped
             while not self.stop_emotion.is_set():
                 for frame in frames:
                     if self.stop_emotion.is_set():
@@ -224,15 +268,19 @@ class EmotionEngine:
                     self.display.display_image(frame)
                     time.sleep(frame_delay)
                 
-                # Check if we should stop (duration-based or one loop)
+                # Check if we should stop (duration-based only)
+                # If no duration specified, keep looping until stop_emotion is set
                 if duration and (time.time() - start_time) >= duration:
                     break
-                elif duration is None:
-                    break  # One loop only
         else:
-            # Simulation mode (no display)
-            total_duration = len(frames) * frame_delay
-            time.sleep(total_duration)
+            # Simulation mode (no display) - loop continuously until stopped
+            while not self.stop_emotion.is_set():
+                total_duration = len(frames) * frame_delay
+                time.sleep(total_duration)
+                
+                # Check if we should stop (duration-based only)
+                if duration and (time.time() - start_time) >= duration:
+                    break
     
     def update(self, context: Dict[str, Any]) -> str:
         """
@@ -275,17 +323,22 @@ class EmotionEngine:
         print("[INFO] Emotion Engine shutdown complete")
 
 
-def create_emotion_engine(use_display: bool = True) -> EmotionEngine:
+def create_emotion_engine(use_display: bool = True, use_llm: bool = False, 
+                          llm_api_key: Optional[str] = None, llm_model: str = "gpt-4o-mini") -> EmotionEngine:
     """
     Factory function to create an Emotion Engine.
     
     Args:
         use_display: Whether to use actual OLED display
+        use_llm: Whether to use LLM for emotion decisions
+        llm_api_key: OpenAI API key (optional, reads from env)
+        llm_model: OpenAI model to use (default: gpt-4o-mini)
         
     Returns:
         Initialized EmotionEngine instance
     """
-    return EmotionEngine(use_display=use_display)
+    return EmotionEngine(use_display=use_display, use_llm=use_llm, 
+                        llm_api_key=llm_api_key, llm_model=llm_model)
 
 
 if __name__ == "__main__":

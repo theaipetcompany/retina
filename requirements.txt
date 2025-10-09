@@ -41,5 +41,9 @@ lgpio  # GPIO library for Raspberry Pi 5
 adafruit-blinka==8.66.2  # CircuitPython support
 adafruit-circuitpython-ssd1306==2.12.21  # SSD1306 OLED display driver
 
+# LLM Integration for AI Pet emotion decisions
+openai>=1.0.0  # OpenAI API for LLM-based emotion decisions
+python-dotenv>=1.0.0  # Environment variable management for API keys
+
 # Mypy for type checking
 mypy==1.18.2

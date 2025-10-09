@@ -145,6 +145,8 @@ The AI Pet reacts with different emotions based on what it sees:
 - **Sleep** 😴 - Idle for 15+ seconds
 - **Blink** 😑 - Regular idle behavior
 
+**🤖 NEW: LLM-Based Emotions!** Use AI to make intelligent emotion decisions - [Setup Guide](docs/LLM-EMOTIONS.md)
+
 **Full setup guide**: [docs/AI-PET-SETUP.md](docs/AI-PET-SETUP.md)
 
 ## 🔧 Troubleshooting
@@ -172,6 +174,7 @@ docker-compose -f docker-compose.rpi.yml up -d
 ## 📚 Documentation
 
 - [AI Pet Setup](docs/AI-PET-SETUP.md) - Raspberry Pi 5 with OLED emotions
+- [LLM Emotions](docs/LLM-EMOTIONS.md) - 🤖 Intelligent AI-powered emotion decisions
 - [Training API](docs/training-api.md) - Face recognition training
 - [Engine Architecture](docs/engine-architecture.md) - System design
 - [Launch Demo from UI](docs/launch-demo-from-ui.md) - One-click demo

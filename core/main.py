@@ -82,8 +82,14 @@ def main():
     
     # Initialize Emotion Engine for AI Pet reactions
     # Set use_display=True for Raspberry Pi with OLED, False for testing
-    emotion_engine = create_emotion_engine(use_display=True)
+    # Set use_llm=True to enable LLM-based emotion decisions (requires OPENAI_API_KEY in .env)
+    use_llm_emotions = False  # Change to True to enable LLM emotion decisions
+    emotion_engine = create_emotion_engine(use_display=True, use_llm=use_llm_emotions)
     print(" [INFO] 🎭 Emotion Engine initialized - AI Pet is alive!")
+    if use_llm_emotions:
+        print(" [INFO] 🤖 Using LLM for intelligent emotion decisions")
+    else:
+        print(" [INFO] 📋 Using rule-based emotion decisions")
     print(" [INFO] AI Pet will react to what it sees with emotions on OLED display")
     
     # Main processing loop

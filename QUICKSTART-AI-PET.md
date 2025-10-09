@@ -66,6 +66,15 @@ sudo i2cdetect -y 1
 
 ## 🎭 How Emotions Work
 
+### Two Intelligence Modes
+
+**Rule-Based (Default):** Fast, free, predictable reactions  
+**LLM-Based (Optional):** Intelligent, context-aware, natural emotions using AI
+
+🤖 **Want smarter emotions?** See [docs/LLM-EMOTIONS.md](docs/LLM-EMOTIONS.md) to enable LLM mode!
+
+### Emotion Reactions
+
 Your AI Pet reacts to what it sees:
 
 | What AI Pet Sees | Emotion | Display |
