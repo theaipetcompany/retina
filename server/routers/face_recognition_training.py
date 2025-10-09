@@ -70,7 +70,12 @@ async def start_standalone_demo() -> StandaloneDemoResponse:
         project_root = Path(__file__).parent.parent.parent
         
         # Activate venv and run demo command
-        venv_python = project_root / "venv" / "Scripts" / "python.exe"
+        # Different paths for Windows vs Linux/Mac
+        if sys.platform == "win32":
+            venv_python = project_root / "venv" / "Scripts" / "python.exe"
+        else:
+            venv_python = project_root / "venv" / "bin" / "python"
+        
         main_script = project_root / "core" / "main.py"
         
         # Command to run
