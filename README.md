@@ -9,13 +9,17 @@ Real-time object detection (YOLO) and facial recognition with FastAPI server.
 - 🎨 **Gesture Control** - Hands-free operation with MediaPipe
 - 🌐 **FastAPI Server** - RESTful API endpoints
 - 🖥️ **Standalone Demo** - Full-featured camera application
+- 🤖 **AI Pet Mode** - Raspberry Pi 5 with OLED emotion display
 
 ## 📁 Project Structure
 
 ```
 retina/
 ├── core/              # Standalone demo
-├── engines/           # Vision engines (YOLO, Face Recognition)
+├── engines/           # Vision engines
+│   ├── ObjectDetection/      # YOLO engine
+│   ├── FacialRecognition/    # Face recognition engine
+│   └── EmotionSystem/        # AI Pet emotions (OLED display)
 ├── server/            # FastAPI server
 │   ├── routers/       # API endpoints
 │   ├── services/      # Business logic
@@ -113,6 +117,36 @@ frame, status = engine.process_frame(frame)
 
 **See architecture docs**: [docs/engine-architecture.md](docs/engine-architecture.md)
 
+## 🤖 AI Pet Mode (Raspberry Pi 5)
+
+Transform your Raspberry Pi into an AI Pet with emotional reactions!
+
+### Hardware Setup
+- Raspberry Pi 5 (or Pi 4)
+- SSD1306 OLED Display (128x64, I2C)
+- Camera module or USB webcam
+
+### Quick Setup
+```bash
+# Run setup script
+chmod +x setup_raspberry_pi.sh
+./setup_raspberry_pi.sh
+
+# Run AI Pet
+chmod +x run_ai_pet.sh
+./run_ai_pet.sh
+```
+
+### Emotions
+The AI Pet reacts with different emotions based on what it sees:
+- **Happy** 😊 - Recognizes known face
+- **Excited** 🤩 - Sees pets (dog, cat, bird) or toys
+- **Neutral** 😐 - Sees person or objects
+- **Sleep** 😴 - Idle for 15+ seconds
+- **Blink** 😑 - Regular idle behavior
+
+**Full setup guide**: [docs/AI-PET-SETUP.md](docs/AI-PET-SETUP.md)
+
 ## 🔧 Troubleshooting
 
 - **Camera not found**: Try different source (usb0, usb1)
@@ -137,6 +171,7 @@ docker-compose -f docker-compose.rpi.yml up -d
 
 ## 📚 Documentation
 
+- [AI Pet Setup](docs/AI-PET-SETUP.md) - Raspberry Pi 5 with OLED emotions
 - [Training API](docs/training-api.md) - Face recognition training
 - [Engine Architecture](docs/engine-architecture.md) - System design
 - [Launch Demo from UI](docs/launch-demo-from-ui.md) - One-click demo

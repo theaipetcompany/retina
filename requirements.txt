@@ -36,5 +36,10 @@ ncnn==1.0.20250916  # Lightweight inference backend for ARM64
 # MediaPipe for facial recognition (0.10.18 is the latest available for ARM64)
 mediapipe==0.10.18
 
+# Emotion System - OLED Display for Raspberry Pi 5
+lgpio  # GPIO library for Raspberry Pi 5
+adafruit-blinka==8.66.2  # CircuitPython support
+adafruit-circuitpython-ssd1306==2.12.21  # SSD1306 OLED display driver
+
 # Mypy for type checking
 mypy==1.18.2
