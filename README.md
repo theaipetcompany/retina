@@ -9,17 +9,14 @@ Real-time object detection (YOLO) and facial recognition with FastAPI server.
 - 🎨 **Gesture Control** - Hands-free operation with MediaPipe
 - 🌐 **FastAPI Server** - RESTful API endpoints
 - 🖥️ **Standalone Demo** - Full-featured camera application
-- 🤖 **AI Pet Mode** - Raspberry Pi 5 with OLED emotion display
+- 🤖 **Vision Streaming** - WebSocket API for AI Pet integration (NEW!)
 
 ## 📁 Project Structure
 
 ```
 retina/
 ├── core/              # Standalone demo
-├── engines/           # Vision engines
-│   ├── ObjectDetection/      # YOLO engine
-│   ├── FacialRecognition/    # Face recognition engine
-│   └── EmotionSystem/        # AI Pet emotions (OLED display)
+├── engines/           # Vision engines (YOLO, Face Recognition)
 ├── server/            # FastAPI server
 │   ├── routers/       # API endpoints
 │   ├── services/      # Business logic
@@ -76,16 +73,20 @@ python .\core\main.py --model=yolo11n_ncnn_model --source=usb0 --resolution=1280
 
 ## 🌐 API Endpoints
 
+### Vision Streaming (AI Pet) 🤖
+- `WebSocket /vision-stream/ws` - Real-time vision for emotion systems
+  - Lite mode (default): 150-300 bytes/frame, optimized
+  - Debug mode: Full data for visualization
+- Examples: `emotion_system_example.py`, `vision_stream_client.py`
+
 ### Face Recognition
-- `POST /face-recognition/train` - Train face recognition model with uploaded images
+- `POST /face-recognition/train` - Train faces via web upload
 - `POST /face-recognition/start-demo` - Launch camera demo
 
 ### System
-- `GET /health` - Server health check
-- `POST /capture` - Capture camera snapshot
-- `GET /docs` - Swagger UI
+- `GET /health`, `POST /capture`, `GET /docs` - Basic operations
 
-**See full API docs**: [docs/training-api.md](docs/training-api.md)
+**Docs**: [Vision Stream Guide](docs/VISION-STREAM-QUICKSTART.md) | [Training API](docs/training-api.md)
 
 ## 🎮 Standalone Demo
 
@@ -117,38 +118,6 @@ frame, status = engine.process_frame(frame)
 
 **See architecture docs**: [docs/engine-architecture.md](docs/engine-architecture.md)
 
-## 🤖 AI Pet Mode (Raspberry Pi 5)
-
-Transform your Raspberry Pi into an AI Pet with emotional reactions!
-
-### Hardware Setup
-- Raspberry Pi 5 (or Pi 4)
-- SSD1306 OLED Display (128x64, I2C)
-- Camera module or USB webcam
-
-### Quick Setup
-```bash
-# Run setup script
-chmod +x setup_raspberry_pi.sh
-./setup_raspberry_pi.sh
-
-# Run AI Pet
-chmod +x run_ai_pet.sh
-./run_ai_pet.sh
-```
-
-### Emotions
-The AI Pet reacts with different emotions based on what it sees:
-- **Happy** 😊 - Recognizes known face
-- **Excited** 🤩 - Sees pets (dog, cat, bird) or toys
-- **Neutral** 😐 - Sees person or objects
-- **Sleep** 😴 - Idle for 15+ seconds
-- **Blink** 😑 - Regular idle behavior
-
-**🤖 NEW: LLM-Based Emotions!** Use AI to make intelligent emotion decisions - [Setup Guide](docs/LLM-EMOTIONS.md)
-
-**Full setup guide**: [docs/AI-PET-SETUP.md](docs/AI-PET-SETUP.md)
-
 ## 🔧 Troubleshooting
 
 - **Camera not found**: Try different source (usb0, usb1)
@@ -157,7 +126,7 @@ The AI Pet reacts with different emotions based on what it sees:
 
 **For detailed help**: Check [docs/](docs/) folder
 
-## 📦 Deployment
+## 📦 Deployment (Fix later!)
 
 ### Docker
 ```bash
@@ -171,14 +140,26 @@ docker-compose -f docker-compose.rpi.yml up -d
 
 **See deployment docs**: [docker/README.md](docker/README.md)
 
+## 🛠️ Maintenance Tools
+
+```bash
+# Check project health
+python tools/project_cleanup.py --check
+
+# Sync ID mapping
+python tools/sync_id_mapping.py --report
+
+# Clean old trainers
+python tools/cleanup_old_trainers.py --keep 3
+```
+
 ## 📚 Documentation
 
-- [AI Pet Setup](docs/AI-PET-SETUP.md) - Raspberry Pi 5 with OLED emotions
-- [LLM Emotions](docs/LLM-EMOTIONS.md) - 🤖 Intelligent AI-powered emotion decisions
-- [Training API](docs/training-api.md) - Face recognition training
-- [Engine Architecture](docs/engine-architecture.md) - System design
-- [Launch Demo from UI](docs/launch-demo-from-ui.md) - One-click demo
-- [Proof of Concept](docs/proof-of-concept.md) - Demo and testing
+- [Vision Stream Quickstart](docs/VISION-STREAM-QUICKSTART.md) - 5-min guide to AI Pet integration
+- [AI Pet Architecture](docs/AI-PET-VISION-ARCHITECTURE.md) - Complete system design
+- [Engine Architecture](docs/engine-architecture.md) - Core engine design
+- [Training API](docs/training-api.md) - Face recognition API
+- [Active Context](docs/active-context.md) - Current project state
 
 ## 📝 License
 

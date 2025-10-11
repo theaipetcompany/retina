@@ -22,7 +22,6 @@ from core.visualization import Visualizer, Recorder
 # Import engines from engines/
 from engines.ObjectDetection import YOLOEngine
 from engines.FacialRecognition import create_facial_recognition_engine
-from engines.EmotionSystem.emotion_engine import create_emotion_engine
 from engines import FRMode
 
 def main():
@@ -80,18 +79,6 @@ def main():
     print(" [INFO] 👍 Show THUMBS UP gesture to start automated face capture & training")
     print(" [INFO] Press 'r' to toggle recognition, 'd' to disable FR, 'q' to quit")
     
-    # Initialize Emotion Engine for AI Pet reactions
-    # Set use_display=True for Raspberry Pi with OLED, False for testing
-    # Set use_llm=True to enable LLM-based emotion decisions (requires OPENAI_API_KEY in .env)
-    use_llm_emotions = False  # Change to True to enable LLM emotion decisions
-    emotion_engine = create_emotion_engine(use_display=True, use_llm=use_llm_emotions)
-    print(" [INFO] 🎭 Emotion Engine initialized - AI Pet is alive!")
-    if use_llm_emotions:
-        print(" [INFO] 🤖 Using LLM for intelligent emotion decisions")
-    else:
-        print(" [INFO] 📋 Using rule-based emotion decisions")
-    print(" [INFO] AI Pet will react to what it sees with emotions on OLED display")
-    
     # Main processing loop
     while True:
         fps_counter.start()
@@ -117,18 +104,6 @@ def main():
         # Draw FR status if mode is active
         if fr_engine.mode != FRMode.DISABLED or fr_status.get('message'):
             frame = visualizer.draw_face_recognition_status(frame, fr_engine.mode, fr_status)
-        
-        # Update AI Pet emotion based on what it sees
-        emotion_context = {
-            'detections': detections,
-            'fr_status': fr_status,
-            'fr_mode': fr_engine.mode
-        }
-        current_emotion = emotion_engine.update(emotion_context)
-        
-        # Draw emotion status on frame
-        cv2.putText(frame, f"Emotion: {current_emotion}", (10, frame.shape[0] - 10),
-                   cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 1)
         
         # Draw info (FPS, object count) on frame
         frame = visualizer.draw_info(
@@ -167,7 +142,6 @@ def main():
     
     # Clean up
     print(f'Average pipeline FPS: {fps_counter.get_fps():.2f}')
-    emotion_engine.shutdown()
     source.release()
     if recorder:
         recorder.release()
