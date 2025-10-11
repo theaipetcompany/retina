@@ -211,3 +211,9 @@ dataset/
 trainer/
 server/static/trainers/
 data_test/binh_img
+# Automated cleanup entries
+*.pyc
+*.pyo
+*.pyd
+data_test/
+server/static/trainers/*.yml

@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 # Add parent directory to path to enable imports from project root
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from server.routers import health_router, camera_router, face_recognition_training_router
+from server.routers import health_router, camera_router, face_recognition_training_router, vision_stream_router
 
 
 class RetinaServer:
@@ -72,6 +72,7 @@ class RetinaServer:
         self.app.include_router(health_router)
         self.app.include_router(camera_router)
         self.app.include_router(face_recognition_training_router)
+        self.app.include_router(vision_stream_router)
         
         self.logger.info("Routes configured successfully")
     

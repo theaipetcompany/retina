@@ -9,6 +9,7 @@ Real-time object detection (YOLO) and facial recognition with FastAPI server.
 - 🎨 **Gesture Control** - Hands-free operation with MediaPipe
 - 🌐 **FastAPI Server** - RESTful API endpoints
 - 🖥️ **Standalone Demo** - Full-featured camera application
+- 🤖 **Vision Streaming** - WebSocket API for AI Pet integration (NEW!)
 
 ## 📁 Project Structure
 
@@ -72,16 +73,20 @@ python .\core\main.py --model=yolo11n_ncnn_model --source=usb0 --resolution=1280
 
 ## 🌐 API Endpoints
 
+### Vision Streaming (AI Pet) 🤖
+- `WebSocket /vision-stream/ws` - Real-time vision for emotion systems
+  - Lite mode (default): 150-300 bytes/frame, optimized
+  - Debug mode: Full data for visualization
+- Examples: `emotion_system_example.py`, `vision_stream_client.py`
+
 ### Face Recognition
-- `POST /face-recognition/train` - Train face recognition model with uploaded images
+- `POST /face-recognition/train` - Train faces via web upload
 - `POST /face-recognition/start-demo` - Launch camera demo
 
 ### System
-- `GET /health` - Server health check
-- `POST /capture` - Capture camera snapshot
-- `GET /docs` - Swagger UI
+- `GET /health`, `POST /capture`, `GET /docs` - Basic operations
 
-**See full API docs**: [docs/training-api.md](docs/training-api.md)
+**Docs**: [Vision Stream Guide](docs/VISION-STREAM-QUICKSTART.md) | [Training API](docs/training-api.md)
 
 ## 🎮 Standalone Demo
 
@@ -121,7 +126,7 @@ frame, status = engine.process_frame(frame)
 
 **For detailed help**: Check [docs/](docs/) folder
 
-## 📦 Deployment
+## 📦 Deployment (Fix later!)
 
 ### Docker
 ```bash
@@ -135,12 +140,26 @@ docker-compose -f docker-compose.rpi.yml up -d
 
 **See deployment docs**: [docker/README.md](docker/README.md)
 
+## 🛠️ Maintenance Tools
+
+```bash
+# Check project health
+python tools/project_cleanup.py --check
+
+# Sync ID mapping
+python tools/sync_id_mapping.py --report
+
+# Clean old trainers
+python tools/cleanup_old_trainers.py --keep 3
+```
+
 ## 📚 Documentation
 
-- [Training API](docs/training-api.md) - Face recognition training
-- [Engine Architecture](docs/engine-architecture.md) - System design
-- [Launch Demo from UI](docs/launch-demo-from-ui.md) - One-click demo
-- [Proof of Concept](docs/proof-of-concept.md) - Demo and testing
+- [Vision Stream Quickstart](docs/VISION-STREAM-QUICKSTART.md) - 5-min guide to AI Pet integration
+- [AI Pet Architecture](docs/AI-PET-VISION-ARCHITECTURE.md) - Complete system design
+- [Engine Architecture](docs/engine-architecture.md) - Core engine design
+- [Training API](docs/training-api.md) - Face recognition API
+- [Active Context](docs/active-context.md) - Current project state
 
 ## 📝 License
 

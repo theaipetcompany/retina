@@ -2,40 +2,55 @@
 
 ## Current Status
 
-**Project Phase**: Production-Ready System with Complete API
-**Last Updated**: October 6, 2025
-**Current Focus**: Fully integrated FastAPI server with face recognition training and one-click demo launcher
+**Project Phase**: Production-Ready with AI Pet Vision Streaming  
+**Last Updated**: October 11, 2025  
+**Current Focus**: WebSocket vision streaming for AI Pet emotion integration  
+**Code Quality**: 8.5/10  
+**Tests**: 15/15 passing
 
-# Recent Changes (October 6, 2025)
+# Recent Changes (October 2025)
 
-### 🚀 Latest Updates
+### 🚀 Latest Updates (October 11, 2025)
+
+1. **AI Pet Vision Streaming (WebSocket)**
+   - **Lite Mode** (default): 150-300 bytes/frame, optimized for emotion systems
+   - **Debug Mode**: Full data with bbox, fps, metadata for visualization
+   - **WebSocket Endpoint**: `ws://localhost:8000/vision-stream/ws`
+   - **Face Recognition Control**: Toggle with 'r' key, disable with 'd' key
+   - **Bidirectional Commands**: configure, toggle_recognition, disable_recognition, stop
+   - **Example Clients**: emotion_system_example.py, vision_stream_client.py, log_vision_data.py
+
+2. **Code Quality Improvements**
+   - **Centralized Constants**: All hardcoded values in `server/constants.py`
+   - **Removed Verbose Logging**: Production-ready logging (was 900 logs/minute)
+   - **Fixed person_id Sync**: Correctly maps face IDs from recognizer
+   - **Dependency Injection Refactored**: Uses constants, singleton engines
+   - **15/15 Tests Passing**: Comprehensive test coverage for vision stream
+
+3. **Maintenance Tools Created**
+   - **`tools/sync_id_mapping.py`**: Check/fix ID mapping synchronization
+   - **`tools/cleanup_old_trainers.py`**: Remove old trainer files
+   - **`tools/project_cleanup.py`**: Comprehensive project health audit
+
+4. **Performance Optimizations**
+   - **50-67% data reduction**: Lite mode removes unnecessary fields
+   - **Minimal latency**: Optimized for real-time emotion responses
+   - **Conditional field inclusion**: Only send what's needed
+   - **Production-ready**: No frame-by-frame verbose logging
+
+### Previous Updates (October 6, 2025)
 
 1. **FastAPI Server Complete Integration**
-   - **Face Recognition Training API**: `POST /face-recognition/train`
-   - **One-Click Demo Launcher**: `POST /face-recognition/start-demo`
-   - **Dynamic Name Loading**: Auto-loads from `id_mapping.txt`
-   - **Web Training UI**: `demo_upload.html` with drag-and-drop
-   - **Organized Endpoints**: All face recognition under `/face-recognition` prefix
+   - Face Recognition Training API
+   - One-Click Demo Launcher
+   - Dynamic Name Loading from id_mapping.txt
+   - Web Training UI with drag-and-drop
 
-2. **Server Architecture Improvements**
-   - **Routers**: Clean separation of concerns
-     - `health.py` - System health endpoints
-     - `camera.py` - Camera capture endpoints
-     - `face_recognition_training.py` - Training and demo launcher
-   - **Services**: Business logic layer
-     - `HealthService` - System monitoring
-     - `CameraService` - Camera operations
-     - `FaceRecognitionTrainingService` - Complete ETL training pipeline
-   - **Schemas**: Data validation models
-     - `common.py` - Shared response models
-     - `face_recognition_training.py` - Training-specific models
-   - **Dependencies**: Dependency injection for services
-
-3. **Documentation Overhaul**
-   - **Minimized README**: Reduced from 600 to 129 lines
-   - **QUICKSTART.md**: New 30-second getting started guide
-   - **PROJECT-OVERVIEW.md**: Comprehensive system documentation
-   - **RECENT-UPDATES.md**: Change log and improvements
+2. **Server Architecture**
+   - Routers: health, camera, face_recognition_training, vision_stream
+   - Services: HealthService, CameraService, FaceRecognitionTrainingService, VisionStreamService
+   - Schemas: common, face_recognition_training, vision_stream
+   - Dependencies: Dependency injection for all services
 
 ### ✅ Completed Tasks (October 2025)
 
@@ -72,57 +87,71 @@
    - **Minimal Abstractions**: Only essential methods in abstract base classes
    - **Direct Delegation**: Engines orchestrate, components implement
 
-## Current Server Structure (October 6, 2025)
+## Current Server Structure (October 11, 2025)
 
 ```
 retina/
 ├── server/                         # FastAPI Server (Production Ready)
 │   ├── retina_server.py            # Main FastAPI application
-│   ├── routers/                    # API endpoints (organized by feature)
-│   │   ├── __init__.py
+│   ├── constants.py                # ✨ NEW: Centralized configuration constants
+│   ├── routers/                    # API endpoints
 │   │   ├── health.py               # GET /health
 │   │   ├── camera.py               # POST /capture
-│   │   └── face_recognition_training.py  # Face recognition endpoints
-│   │       ├── POST /face-recognition/train
-│   │       └── POST /face-recognition/start-demo
+│   │   ├── face_recognition_training.py  # Training and demo launcher
+│   │   └── vision_stream.py        # ✨ WebSocket /vision-stream/ws
 │   ├── services/                   # Business logic layer
-│   │   ├── __init__.py
 │   │   ├── health_service.py       # System monitoring
 │   │   ├── camera_service.py       # Camera operations
-│   │   └── face_recognition_training_service.py  # Complete ETL pipeline
+│   │   ├── face_recognition_training_service.py  # ETL pipeline
+│   │   └── vision_stream_service.py  # ✨ Vision stream processing
 │   ├── schemas/                    # Pydantic data models
-│   │   ├── __init__.py
-│   │   ├── common.py               # HealthResponse, CaptureResponse
-│   │   └── face_recognition_training.py  # Training schemas
-│   │       ├── FaceRecognitionTrainingResponse
-│   │       └── StandaloneDemoResponse
+│   │   ├── common.py               # Common responses
+│   │   ├── face_recognition_training.py  # Training schemas
+│   │   └── vision_stream.py        # ✨ Vision stream schemas (lite/debug)
 │   ├── dependencies/               # Dependency injection
-│   │   ├── __init__.py
-│   │   └── services.py             # Service factories
+│   │   └── services.py             # ✨ Refactored with constants
 │   └── static/
 │       └── trainers/               # Downloadable trained models
 │
 ├── core/                           # Standalone Demo
-│   ├── main.py                     # 🎯 Standalone demo (FULL FEATURED)
+│   ├── main.py                     # Standalone demo (FULL FEATURED)
+│   ├── config.py                   # Configuration and CLI parsing
+│   ├── config-rpi.py               # Raspberry Pi optimized config
 │   ├── source.py                   # Camera and video source handling
 │   ├── utils.py                    # Utility functions and FPS counter
 │   └── visualization.py            # Result visualization and recording
-├── engines/                        # 🚀 Unified Vision Engine Architecture
-│   ├── __init__.py                 # Abstract base classes
-│   ├── ObjectDetection/            # YOLO object detection engine
-│   │   ├── __init__.py             # Engine exports
-│   │   └── yolo_engine.py          # YOLO engine implementation
-│   └── FacialRecognition/          # Comprehensive facial recognition engine
-│       ├── __init__.py             # Engine exports
-│       ├── facial_recognition_engine.py  # Main orchestrator with dynamic name loading
-│       ├── face_capture.py         # Face capture component
-│       ├── face_trainer.py         # Model training component
-│       ├── face_recognizer.py      # Recognition component
-│       ├── gesture_detector.py     # MediaPipe gesture detection
-│       ├── dataset/                # Captured face images (User.{id}.{idx}.jpg)
-│       └── trainer/
-│           ├── trainer.yml         # Trained LBPH model
-│           └── id_mapping.txt      # Person ID to name mapping (dynamic)
+│
+├── engines/                        # Unified Vision Engine Architecture
+│   ├── __init__.py                 # Abstract base classes (VisionEngine, FacialRecognitionEngine, FRMode)
+│   ├── ObjectDetection/            # YOLO object detection
+│   │   └── yolo_engine.py          # YOLOEngine implementation
+│   ├── FacialRecognition/          # Facial recognition system
+│   │   ├── facial_recognition_engine.py  # Main orchestrator
+│   │   ├── face_capture.py         # Automated face capture
+│   │   ├── face_trainer.py         # LBPH model training
+│   │   ├── face_recognizer.py      # Real-time recognition
+│   │   ├── gesture_detector.py     # MediaPipe gestures
+│   │   ├── dataset/                # Training images
+│   │   └── trainer/
+│   │       ├── trainer.yml         # Trained model
+│   │       └── id_mapping.txt      # ID → Name mapping
+│   └── EmotionSystem/              # OLED emotion display (for AI Pet)
+│       ├── emotion_loader.py
+│       ├── oled_display.py
+│       └── emotions/               # 481 PNG animation frames
+│
+├── examples/                       # ✨ Example WebSocket clients
+│   ├── emotion_system_example.py   # Lite mode emotion system
+│   ├── vision_stream_client.py     # Debug mode visual client
+│   └── log_vision_data.py          # Data logger (lite/debug)
+│
+├── tests/                          # ✨ Test suite
+│   └── test_vision_stream_service.py  # 15 tests, all passing
+│
+├── tools/                          # ✨ Maintenance tools
+│   ├── sync_id_mapping.py          # ID mapping sync tool
+│   ├── cleanup_old_trainers.py     # Trainer file cleanup
+│   └── project_cleanup.py          # Comprehensive audit
 │
 ├── docs/                           # Documentation (Reorganized)
 │   ├── PROJECT-OVERVIEW.md         # Complete system overview
@@ -292,6 +321,22 @@ retina/
 
 ## API Endpoints (Current)
 
+### Vision Streaming (`/vision-stream`) ✨ NEW
+```
+WebSocket /vision-stream/ws
+├── Purpose: Real-time vision streaming for AI Pet
+├── Modes: Lite (default, 150-300 bytes/frame) | Debug (400-600 bytes/frame)
+├── Parameters: camera_id, resolution, detection_confidence, debug_mode, target_fps
+├── Output: VisionStreamFrame (objects, faces, counts, optional bbox/fps/metadata)
+├── Commands: configure, toggle_recognition, disable_recognition, stop
+└── Use: Emotion systems, real-time AI Pet vision
+
+GET /vision-stream/status
+├── Purpose: Check streaming status
+├── Output: active_connections, status
+└── Use: Monitoring
+```
+
 ### Face Recognition (`/face-recognition`)
 ```
 POST /face-recognition/train
@@ -318,33 +363,72 @@ GET  /docs     - Swagger UI (http://localhost:8000/docs)
 
 ## Current Working State
 
-The codebase is now in a **production-ready state** with **complete FastAPI integration**:
+The codebase is now in a **production-ready state** with **AI Pet vision streaming**:
 
 ### ✅ **Architecture Complete**
-- **🏗️ Unified Engine Pattern**: Both YOLO and Facial Recognition follow consistent architecture
-- **🚀 FastAPI Ready**: Clean interfaces designed for seamless API integration
+- **🏗️ Unified Engine Pattern**: YOLO and Facial Recognition follow consistent architecture
+- **🚀 FastAPI Ready**: Clean interfaces for seamless API integration
 - **🧹 Type Safe**: Full mypy compliance with comprehensive type annotations
-- **📦 Zero Duplication**: Single source of truth for all parameters and logic
+- **📦 Centralized Configuration**: All constants in server/constants.py
 - **🔧 Minimal Interfaces**: Only essential methods in abstract base classes
+- **⚡ Optimized Streaming**: Lite mode (50-67% data reduction) for production
 
 ### ✅ **Production Ready Components**
-- **Standalone Demo**: Full computer vision functionality with both engines
-- **YOLO Engine**: Reusable object detection with NCNN optimization
-- **Facial Recognition Engine**: Complete workflow orchestrator with dynamic name loading
-- **FastAPI Server**: Complete with training API and demo launcher
-- **Web Training UI**: Drag-and-drop interface with real-time feedback
-- **One-Click Launcher**: Start demo from browser
-- **Documentation**: Minimized README + comprehensive guides
+- **Standalone Demo**: Full computer vision with YOLO + Face Recognition
+- **YOLO Engine**: Object detection with NCNN optimization
+- **Facial Recognition Engine**: Complete workflow with dynamic name loading
+- **FastAPI Server**: Training API, demo launcher, vision streaming
+- **WebSocket Vision Stream**: Real-time streaming with lite/debug modes
+- **Example Clients**: Emotion system, visual client, data logger
+- **Maintenance Tools**: ID sync, trainer cleanup, project audit
+- **Web Training UI**: Drag-and-drop interface
+- **Documentation**: Comprehensive guides + minimal README
 
-### 🚀 **Ready for FastAPI Integration**
+### 🚀 **Vision Streaming Usage**
 
-Both engines are now perfectly positioned for API integration:
+#### For Emotion Systems (Lite Mode):
+```python
+# Use lite mode for minimal latency
+import asyncio
+import websockets
+import json
 
+async def emotion_system():
+    url = "ws://localhost:8000/vision-stream/ws?camera_id=0"
+    
+    async with websockets.connect(url) as ws:
+        async for message in ws:
+            data = json.loads(message)
+            
+            if "frame_number" in data:
+                # Lightweight data: class_name, confidence, counts
+                objects = data['detected_objects']  # No bbox!
+                faces = data['recognized_faces']    # No bbox!
+                
+                # Make emotion decision
+                emotion = decide_emotion(objects, faces)
+                await oled.display_emotion(emotion)
+```
+
+#### For Visual Clients (Debug Mode):
+```python
+# Use debug mode for visualization
+url = "ws://localhost:8000/vision-stream/ws?debug_mode=true&include_frame=true"
+
+# Draw bounding boxes (bbox available in debug mode)
+for obj in data['detected_objects']:
+    if obj['bbox']:  # bbox only in debug mode
+        cv2.rectangle(frame, ...)
+```
+
+#### Engine Integration (Direct):
 ```python
 # Object Detection API
 from engines.ObjectDetection import YOLOEngine
+from server.constants import Paths
+
 engine = YOLOEngine()
-engine.initialize({'model_path': 'yolo11n_ncnn_model'})
+engine.initialize({'model_path': Paths.YOLO_MODEL, 'task': 'detect'})
 detections, count = engine.detect_objects(image, 0.5)
 
 # Facial Recognition API  
@@ -356,22 +440,49 @@ processed_frame, status = engine.process_frame(image)
 
 ### 🎯 **Current Usage Patterns**
 
+#### AI Pet Emotion System Workflow (NEW)
+1. **Start Server**: `python run_server.py`
+2. **Connect Emotion System**: `python examples/emotion_system_example.py`
+3. **Get Vision Data**: Receive lite mode JSON (150-300 bytes/frame)
+4. **Make Emotion Decisions**: Based on detected objects and faces
+5. **Display on OLED**: Update emotion animations
+
+**WebSocket URL**:
+```
+ws://localhost:8000/vision-stream/ws  # Lite mode (default)
+ws://localhost:8000/vision-stream/ws?debug_mode=true  # Debug mode
+```
+
 #### End User Workflow
-1. **Start Server**: `python .\run_server.py`
+1. **Start Server**: `python run_server.py`
 2. **Open Web UI**: `demo_upload.html` in browser
 3. **Train Faces**: Upload images → Click "Train Model"
 4. **Launch Demo**: Click "🚀 Launch Camera Demo" button
 5. **Test Recognition**: Press `r` in demo → See faces recognized
 
 #### Developer Workflow
+- **Visual Client**: `python examples/vision_stream_client.py` (debug mode)
+- **Log Data**: `python examples/log_vision_data.py [--debug]`
 - **API Testing**: http://localhost:8000/docs (Swagger UI)
-- **Standalone Testing**: `python .\core\main.py --model=yolo11n_ncnn_model --source=usb0`
-- **Component Development**: Modify engines without affecting API
-- **Adding Endpoints**: Follow router → service → schema pattern
+- **Standalone Testing**: `python core\main.py --model=yolo11n_ncnn_model --source=usb0`
+- **Project Health**: `python tools/project_cleanup.py --check`
+- **ID Mapping Sync**: `python tools/sync_id_mapping.py --report`
 
 #### Integration Workflow
 ```python
-# Use engines in custom code
+# Vision streaming (recommended for AI Pet)
+import websockets, json, asyncio
+
+async def emotion_service():
+    url = "ws://localhost:8000/vision-stream/ws"
+    async with websockets.connect(url) as ws:
+        async for msg in ws:
+            data = json.loads(msg)
+            if "frame_number" in data:
+                emotion = decide_emotion(data['detected_objects'], data['recognized_faces'])
+                await oled.show_emotion(emotion)
+
+# Or use engines directly
 from engines.FacialRecognition import create_facial_recognition_engine
 engine = create_facial_recognition_engine()  # Auto-loads names from id_mapping.txt
 ```
